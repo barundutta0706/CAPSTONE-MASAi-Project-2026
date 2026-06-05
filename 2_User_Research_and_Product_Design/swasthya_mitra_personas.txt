@@ -1,0 +1,64 @@
+Phase 2: User Research and Product Design — Personas
+Source aligned with: SwasthyaMitra AI — Product Requirements Document.md
+
+Design Lens
+- Build for rural users, elderly users, low-literacy users, women in remote areas, and regional-language-first users.
+- Pilot language decision: Hindi first, then Tamil and Bengali. Marathi remains a strong local-language example from the original Maharashtra personas and can be retained for future state/regional expansion.
+- Experience principle: Voice-first, plain-language, low-bandwidth, safe escalation.
+
+Persona 1: Rural Farmer
+- Age: 42
+- Location: Village in Nashik district
+- Occupation: Small farmer
+- Preferred Language: Marathi locally; product pilot should support Hindi with Tamil and Bengali as next priority languages.
+- Needs: Fast symptom understanding, local care navigation, medicine explanation, and understandable next-step guidance.
+- Pain Points: English apps, travel cost, lack of nearby providers, difficulty judging whether symptoms are serious.
+- Jobs To Be Done:
+  1. Help me understand whether a health issue may need attention.
+  2. Help me find the right nearby facility.
+  3. Help me learn preventive health information I can trust.
+- Design Implications: Large tap targets, microphone-first interaction, short answers, nearby clinic/hospital finder, and red-flag escalation.
+
+Persona 2: Pregnant Mother
+- Age: 27
+- Location: Remote block in Maharashtra / comparable underserved district
+- Occupation: Homemaker
+- Preferred Language: Regional-language-first; pilot expansion should include Tamil and Bengali after Hindi.
+- Needs: Pregnancy guidance, reminders, danger-sign awareness, and voice support.
+- Pain Points: Limited doctor access, trust concerns, dependence on others for digital help, fear of missing urgent signs.
+- Jobs To Be Done:
+  1. Help me understand pregnancy symptoms in simple language.
+  2. Help me know when to seek urgent care.
+  3. Help me remember preventive-care or vaccination actions.
+- Design Implications: Maternal and child health content, safe disclaimers, reminder workflows, escalation for bleeding, severe pain, fever, dizziness, or reduced fetal movement.
+
+Persona 3: Senior Citizen
+- Age: 68
+- Location: Semi-rural town
+- Occupation: Retired worker
+- Preferred Language: Native/regional language; needs spoken output.
+- Needs: Medicine explanations, easy voice interactions, repeatable answers, and simple UI.
+- Pain Points: Typing difficulty, reading fatigue, low trust in unfamiliar apps, confusion around medical jargon.
+- Jobs To Be Done:
+  1. Help me understand medicine instructions in simple language.
+  2. Help me avoid mistakes.
+  3. Help me know when symptoms need attention.
+- Design Implications: Voice reply replay, low-text screen, caregiver-share option, human escalation for low-confidence or urgent symptoms.
+
+Common Research Insight Across Personas
+The product should not behave like a diagnosis engine. It should provide understandable, source-grounded guidance, explain uncertainty, and route urgent/ambiguous cases to human or institutional care.
+
+## Resolved Open Questions
+
+1. **Which two languages should be prioritized in pilot after Hindi?**  
+   **Tamil and Bengali.** These add high-population, high-vernacular-demand markets after Hindi while testing two different language families and regional usage patterns.
+
+2. **Which partner channel will deliver the strongest trust signal in the first district pilot?**  
+   **Community-based NGOs working with ASHA workers/community health centers.** NGOs provide local credibility and field access; ASHA/community-health workers provide trusted last-mile onboarding and reassurance.
+
+3. **What is the acceptable confidence threshold for direct answer versus escalation?**  
+   **Direct answers only when retrieval + safety confidence is at least 80%.** Below 80%, the assistant should ask a clarifying question, provide conservative guidance, or escalate. Red-flag symptoms should bypass this threshold and trigger urgent escalation immediately.
+
+4. **Which knowledge-source set should be approved first for MVP retrieval?**  
+   **MoHFW/NHM/state public-health materials, WHO health-literacy guidance, ICMR-style public health references, and partner-clinic reviewed FAQs.** These should be versioned, source-tagged, and reviewed before inclusion in the retrieval layer.
+

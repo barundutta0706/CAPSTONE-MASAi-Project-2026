@@ -1,0 +1,636 @@
+Capstone Project AI Execution Instructions
+
+Project Theme:
+Build a multilingual AI-powered voice and chat healthcare assistant that helps underserved and non-English-speaking communities access reliable health information.
+
+Working Product Name:
+SwasthyaMitra AI
+
+Goal:
+Create a complete Product Management capstone project covering customer research, product strategy, AI integration, MVP design, go-to-market strategy, and business planning.
+
+---
+
+## PHASE 1: PROBLEM DISCOVERY & PRODUCT STRATEGY
+
+Step 1: Understand the Problem
+
+Problem Statement:
+Many people in underserved communities struggle to access trustworthy health information because of language barriers, low literacy, and limited healthcare access.
+
+Target Users:
+
+* Rural populations
+* Elderly users
+* Women in remote areas
+* Low-income communities
+* People who prefer regional languages
+
+Step 2: Generate Product Ideas
+
+Use:
+
+* Brainstorming
+* SCAMPER Framework
+* ERRC Framework
+
+Generate at least 20 product ideas.
+
+Examples:
+
+* AI symptom checker
+* Voice health assistant
+* WhatsApp healthcare bot
+* Medicine reminder assistant
+* Hospital locator
+* Pregnancy support assistant
+
+Select the best idea:
+Multilingual AI Voice + Chat Healthcare Assistant
+
+Step 3: Research the Market
+
+Identify competitors:
+
+* Practo
+* Apollo 24/7
+* Ada Health
+* ChatGPT
+* Government health helplines
+
+For each competitor:
+
+* Strengths
+* Weaknesses
+* Opportunities
+
+Step 4: Define Customer Segments
+
+Primary Customers:
+
+* Rural families
+* Elderly users
+* Low-literacy users
+
+Secondary Customers:
+
+* NGOs
+* Healthcare providers
+* Government agencies
+* Insurance companies
+
+Step 5: Define Customer Value Proposition
+
+Value Proposition:
+"Get trusted healthcare guidance in your own language anytime through voice or chat."
+
+Step 6: Create Value Proposition Canvas
+
+Customer Jobs:
+
+* Understand symptoms
+* Learn about medicines
+* Find healthcare facilities
+* Get preventive healthcare information
+
+Customer Pains:
+
+* Language barriers
+* Medical jargon
+* Lack of doctors
+* Misinformation
+
+Customer Gains:
+
+* Easy healthcare guidance
+* Local language support
+* Trusted information
+* Fast access
+
+Step 7: Define Revenue Model
+
+Possible Revenue Streams:
+
+* Government partnerships
+* NGO subscriptions
+* Clinic subscriptions
+* Insurance partnerships
+* CSR funding
+
+Step 8: Define Business Metrics
+
+North Star Metric:
+Monthly Active Health Conversations
+
+Supporting Metrics:
+
+* Daily Active Users
+* Retention Rate
+* Resolution Rate
+* Voice Session Completion Rate
+* User Satisfaction Score
+* Escalation Rate
+
+---
+
+## PHASE 1 EXPERIMENTAL TASK
+
+Collect 10 raw problem signals from:
+
+* Google Play Store Reviews
+* Reddit
+* LinkedIn Comments
+* Twitter/X
+* Customer Complaints
+* Google Reviews
+* Healthcare Forums
+
+Document:
+
+* Screenshot
+* Source Link
+* Pain Point
+
+Create a table:
+
+Signal
+Source
+Problem Identified
+Potential Opportunity
+
+---
+
+## PHASE 2: USER RESEARCH & PRODUCT DESIGN
+
+Step 1: Follow Design Thinking Process
+
+Empathize
+Define
+Ideate
+Prototype
+Test
+
+Step 2: Create User Personas
+
+Persona 1:
+Rural Farmer
+
+Persona 2:
+Pregnant Mother
+
+Persona 3:
+Senior Citizen
+
+Include:
+
+* Age
+* Location
+* Occupation
+* Goals
+* Frustrations
+* Preferred Language
+
+Step 3: Create User Stories
+
+Examples:
+
+"As a rural user, I want to ask health questions in Marathi so that I can understand healthcare advice."
+
+"As an elderly user, I want voice responses because reading is difficult."
+
+Create at least 10 user stories.
+
+Step 4: Define MVP Features
+
+Must Have:
+
+* Voice Input
+* Voice Output
+* Text Chat
+* Multiple Languages
+* Verified Health Information
+* Emergency Escalation
+
+Should Have:
+
+* Hospital Finder
+* Vaccination Reminders
+
+Could Have:
+
+* Telemedicine Integration
+* Health Record Storage
+
+Step 5: Prioritize Features
+
+Use:
+
+* RICE Framework
+  or
+* MoSCoW Framework
+
+Document:
+
+* Reach
+* Impact
+* Confidence
+* Effort
+
+Step 6: Define AI Integration
+
+Generative AI:
+
+* Health information responses
+* Language translation
+* Summarization
+
+Agentic AI:
+
+* Hospital search
+* Appointment scheduling
+* Reminder management
+* Escalation workflows
+
+---
+
+## PHASE 2 EXPERIMENTAL TASK
+
+Conduct 5 real user interviews.
+
+Suggested Participants:
+
+* Parents
+* Elderly people
+* Rural residents
+* Domestic workers
+* Healthcare workers
+
+Questions:
+
+1. How do you currently find health information?
+2. What problems do you face?
+3. Which language do you prefer?
+4. How do you know information is trustworthy?
+5. Would you use an AI assistant?
+
+Capture:
+
+* Video Recording
+* Raw Notes
+* Exact Quotes
+* Insights
+* Feature Mapping
+
+---
+
+## PHASE 3: PRODUCT EXECUTION & OPERATIONS
+
+Step 1: Create Project Plan
+
+Project Timeline:
+Research
+Design
+Development
+Testing
+Launch
+
+Step 2: Choose Methodology
+
+Use:
+Agile Scrum
+
+Reason:
+
+* Faster iteration
+* User feedback
+* Continuous improvement
+
+Step 3: Create Jira Board
+
+Columns:
+
+* Backlog
+* To Do
+* In Progress
+* Testing
+* Done
+
+Create sample user stories and tasks.
+
+Step 4: Build Lean Canvas
+
+Include:
+
+* Problem
+* Customer Segments
+* Unique Value Proposition
+* Solution
+* Revenue Streams
+* Cost Structure
+* Key Metrics
+* Channels
+
+Step 5: Ethical Considerations
+
+Document:
+
+* User Privacy
+* Data Security
+* AI Hallucination Prevention
+* Bias Prevention
+* Medical Disclaimers
+* Human Escalation Path
+
+---
+
+## PHASE 4: GO-TO-MARKET & CUSTOMER EXPERIENCE
+
+Step 1: Create STP Framework
+
+Segmentation:
+
+* Rural users
+* Elderly users
+* Women
+
+Target:
+Rural underserved communities
+
+Positioning:
+"The healthcare assistant that speaks your language."
+
+Step 2: Build Brand
+
+Brand Name:
+SwasthyaMitra AI
+
+Tagline:
+"Healthcare guidance in every language."
+
+Step 3: Create 7Ms
+
+* Market
+* Mission
+* Message
+* Media
+* Money
+* Measurement
+* Manpower
+
+Step 4: Create Launch Strategy
+
+Channels:
+Online:
+
+* WhatsApp
+* Mobile App
+* Website
+
+Offline:
+
+* NGOs
+* ASHA Workers
+* Community Health Centers
+
+Step 5: Create User Journey
+
+Awareness
+Discovery
+Onboarding
+First Query
+Health Guidance
+Follow-Up
+Retention
+
+Step 6: Create User Flow
+
+User Opens WhatsApp
+→ Select Language
+→ Ask Question
+→ AI Responds
+→ Verify Information
+→ Escalate if Needed
+
+---
+
+## PHASE 4 EXPERIMENTAL TASK 1
+
+Compare two channels:
+
+Channel A:
+WhatsApp
+
+Channel B:
+Voice Call
+
+Measure:
+
+* Time Taken
+* Friction Points
+* Drop-Off Moments
+* Trust Level
+
+Document:
+
+* Which channel performs better?
+* Which channel scales better?
+* Which channel creates more trust?
+
+Create a 60-second product pitch.
+
+---
+
+## PHASE 4 EXPERIMENTAL TASK 2
+
+Interview 5 users.
+
+Ask:
+"Why wouldn't you continue using this product after 3 months?"
+
+Capture:
+
+* Exact Quote
+* Reason
+* Emotional Driver
+
+Possible Emotional Drivers:
+
+* Trust Issues
+* Low Value
+* Complexity
+* Price Concerns
+* Usage Fatigue
+
+Map each objection to:
+
+* Product Improvement
+* Onboarding Improvement
+* Support Improvement
+* Pricing Improvement
+
+---
+
+## PHASE 4B: CUSTOMER SUCCESS & GROWTH
+
+Design Customer Support Strategy.
+
+Define:
+
+* Support Channels
+* Escalation Flow
+* Resolution Process
+
+Improve CLV:
+
+* Reminders
+* Personalized Recommendations
+* Loyalty Programs
+
+Growth Loops:
+
+* Referral Program
+* Family Sharing
+* Community Health Champions
+* NGO Partnerships
+
+Interview 3 Business Owners.
+
+Capture:
+
+* Customer Support Process
+* Common Complaints
+* Resolution Times
+* Pain Points
+
+Recommend:
+
+* One Process Improvement
+* One UX Improvement
+* One Communication Improvement
+
+---
+
+## PHASE 5: MVP BUILD & DEMO
+
+Step 1: Create Wireframes
+
+Screens:
+
+* Home Screen
+* Voice Assistant
+* Text Chat
+* Hospital Finder
+* Emergency Help
+* Profile
+
+Step 2: Build MVP
+
+Recommended Stack:
+
+Frontend:
+
+* Figma
+* Lovable
+* Bolt
+
+AI:
+
+* OpenAI GPT
+* Claude
+
+Voice:
+
+* ElevenLabs
+* OpenAI Realtime API
+
+Database:
+
+* Supabase
+
+Workflow:
+
+* n8n
+* Langflow
+* Flowise
+
+Step 3: Demo Recording
+
+Show:
+
+* User onboarding
+* Language selection
+* Voice query
+* Health response
+* Hospital recommendation
+* Escalation workflow
+
+Step 4: Create Full PRD
+
+Sections:
+
+* Executive Summary
+* Problem Statement
+* Market Research
+* Personas
+* User Stories
+* MVP Scope
+* Requirements
+* User Flows
+* Metrics
+* Risks
+* GTM Strategy
+* Roadmap
+
+---
+
+## AI TOOLS TO USE
+
+Research:
+
+* ChatGPT
+* Claude
+* Perplexity
+
+Interview Analysis:
+
+* Otter.ai
+* Fireflies.ai
+* Grain
+
+Product Documentation:
+
+* Notion AI
+* ChatGPT
+
+Wireframes:
+
+* Figma AI
+* Uizard
+* Galileo AI
+
+MVP Development:
+
+* Lovable
+* Bolt.new
+* Replit AI
+
+Agentic AI:
+
+* Langflow
+* Flowise
+* n8n
+
+Presentations:
+
+* Gamma
+* Canva AI
+* Beautiful.ai
+
+Project Management:
+
+* Jira
+* Notion
+* Trello
+
+Final Goal:
+Deliver a complete Product Management capstone project including research, interviews, strategy, wireframes, MVP, PRD, AI integration, GTM plan, and business model for a multilingual AI healthcare assistant.

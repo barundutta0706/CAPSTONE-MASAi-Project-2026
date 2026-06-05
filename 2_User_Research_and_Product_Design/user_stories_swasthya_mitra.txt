@@ -1,0 +1,50 @@
+Phase 2: User Stories and MVP Prioritization — SwasthyaMitra AI
+Source aligned with: SwasthyaMitra AI — Product Requirements Document.md
+
+Pilot Language Decision
+- Hindi is the pilot anchor language.
+- Tamil and Bengali are prioritized after Hindi.
+- The system should be architected for additional regional languages such as Marathi, Kannada, and Telugu.
+
+MUST HAVE
+1. As a first-time user, I want one-tap language selection so onboarding feels easy.
+2. As a rural user, I want to ask health questions by voice so I do not need to type.
+3. As a regional-language user, I want answers in my selected language so I can understand health guidance clearly.
+4. As an elderly user, I want voice replies and replay so that I do not need to read long text.
+5. As a low-literacy user, I want short plain-language answers without jargon.
+6. As a worried family member, I want emergency red-flag guidance so that I can act quickly.
+7. As a caregiver, I want medicine instructions explained simply so that I avoid mistakes.
+8. As an admin/partner, I want anonymized usage metrics so that I can track impact safely.
+
+SHOULD HAVE
+9. As a user in a remote area, I want nearby hospital or clinic suggestions when needed.
+10. As a mother, I want pregnancy, vaccination, and preventive-care reminders so I know when to seek help.
+11. As a clinic, I want structured symptom summaries so referred users arrive prepared.
+12. As a partner, I want usage by language, location bucket, and topic category to assess pilot performance.
+
+COULD HAVE
+13. As a user, I want telemedicine handoff when guidance is insufficient.
+14. As a user, I want appointment scheduling after hospital/clinic discovery.
+15. As a caregiver, I want optional health-record storage, subject to privacy and consent.
+
+Acceptance Criteria for Must-Have Stories
+- Responses are source-grounded and avoid diagnosis claims.
+- Direct answers require at least 80% confidence.
+- Red-flag symptoms trigger urgent escalation regardless of confidence score.
+- The assistant can decline unsupported or unsafe requests.
+- All pilot-language answers are plain-language and suitable for low-literacy users.
+
+## Resolved Open Questions
+
+1. **Which two languages should be prioritized in pilot after Hindi?**  
+   **Tamil and Bengali.** These add high-population, high-vernacular-demand markets after Hindi while testing two different language families and regional usage patterns.
+
+2. **Which partner channel will deliver the strongest trust signal in the first district pilot?**  
+   **Community-based NGOs working with ASHA workers/community health centers.** NGOs provide local credibility and field access; ASHA/community-health workers provide trusted last-mile onboarding and reassurance.
+
+3. **What is the acceptable confidence threshold for direct answer versus escalation?**  
+   **Direct answers only when retrieval + safety confidence is at least 80%.** Below 80%, the assistant should ask a clarifying question, provide conservative guidance, or escalate. Red-flag symptoms should bypass this threshold and trigger urgent escalation immediately.
+
+4. **Which knowledge-source set should be approved first for MVP retrieval?**  
+   **MoHFW/NHM/state public-health materials, WHO health-literacy guidance, ICMR-style public health references, and partner-clinic reviewed FAQs.** These should be versioned, source-tagged, and reviewed before inclusion in the retrieval layer.
+
