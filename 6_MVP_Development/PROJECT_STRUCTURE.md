@@ -91,12 +91,24 @@ swasthyamitra-ai/
 │   │   │   │   ├── ChatInterface.tsx
 │   │   │   │   ├── MessageBubble.tsx
 │   │   │   │   ├── InputBox.tsx
+│   │   │   │   ├── FollowUpChips.tsx
+│   │   │   │   ├── ResponseFeedback.tsx
 │   │   │   │   └── ChatInterface.module.css
 │   │   │   │
 │   │   │   ├── VoiceInterface/
 │   │   │   │   ├── VoiceRecorder.tsx
 │   │   │   │   ├── VoicePlayer.tsx
+│   │   │   │   ├── TranscriptReview.tsx
 │   │   │   │   └── VoiceInterface.module.css
+│   │   │   │
+│   │   │   ├── HealthInfoCard/
+│   │   │   │   ├── HealthInfoCard.tsx
+│   │   │   │   └── HealthInfoCard.module.css
+│   │   │   │
+│   │   │   ├── Emergency/
+│   │   │   │   ├── EmergencyButton.tsx
+│   │   │   │   ├── EmergencyPanel.tsx
+│   │   │   │   └── Emergency.module.css
 │   │   │   │
 │   │   │   ├── LanguageSelector/
 │   │   │   │   ├── LanguageSelector.tsx
@@ -114,6 +126,9 @@ swasthyamitra-ai/
 │   │   │
 │   │   ├── pages/
 │   │   │   ├── HomePage.tsx
+│   │   │   ├── ChatPage.tsx
+│   │   │   ├── VoicePage.tsx
+│   │   │   ├── EmergencyPage.tsx
 │   │   │   ├── HistoryPage.tsx
 │   │   │   └── SettingsPage.tsx
 │   │   │
@@ -140,7 +155,8 @@ swasthyamitra-ai/
 │   │   │   └── responsive.css
 │   │   │
 │   │   └── context/
-│   │       └── LanguageContext.tsx
+│   │       ├── LanguageContext.tsx
+│   │       └── SessionContext.tsx
 │   │
 │   ├── tests/
 │   │   ├── components/
@@ -200,7 +216,7 @@ mkdir -p backend/app/{api/v1,core,models,services,database/migrations,utils,data
 mkdir -p backend/{tests/{unit,integration,fixtures}}
 
 # Frontend structure
-mkdir -p frontend/src/{components/{ChatInterface,VoiceInterface,LanguageSelector,Layout,Common},pages,services,hooks,types,utils,styles,context}
+mkdir -p frontend/src/{components/{ChatInterface,VoiceInterface,HealthInfoCard,Emergency,LanguageSelector,Layout,Common},pages,services,hooks,types,utils,styles,context}
 mkdir -p frontend/{tests/{components,services},public/assets}
 
 # Documentation & Deployment

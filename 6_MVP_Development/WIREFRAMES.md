@@ -90,6 +90,8 @@
 - **Voice Input**: Prominent microphone button
 - **Emergency Alert**: Red floating action button for escalation
 - **Language Display**: Shows current active language
+- **Copy Action**: Each bot response includes a copy-to-clipboard control
+- **MVP Scope Note**: Image attachment is not part of the MVP unless a medical image-upload feature is added to `FEATURES.md`
 
 ---
 
@@ -138,6 +140,8 @@
 - **Transcript Option**: Show text version of response
 - **Language Display**: Clear indication of current language
 - **Accessibility**: Large touch targets for easy use
+- **Permission Handling**: Show clear fallback UI when microphone access is denied or unavailable
+- **Transcript Review**: User can discard and re-record when transcription confidence is low
 
 ---
 
@@ -306,6 +310,43 @@
 
 ---
 
+## 8. Required Prototype States
+
+A static wireframe prototype should include these states before React implementation starts:
+
+- **Home**: default language selected, language menu open, privacy notice visible
+- **Chat Empty**: no messages yet, sample prompt suggestions, emergency button visible
+- **Chat Loading**: sent user message, assistant typing/loading, input disabled
+- **Chat Success**: formatted answer, copy action, follow-up chips, feedback controls
+- **Chat Error**: network/API failure with retry and preserved typed message
+- **Chat Validation**: input shorter than 5 chars and longer than 500 chars
+- **Escalation Response**: urgent warning in the answer plus emergency call option
+- **Voice Permission**: permission request, denied state, unsupported-browser state
+- **Voice Recording**: active timer, cancel, manual stop, 30-second auto-stop note
+- **Voice Transcript**: transcript review, confidence indicator, re-record, submit
+- **Voice Playback**: generating audio, playing, paused, replay, read-text fallback
+- **Settings**: unsaved changes, saved confirmation, disabled future languages
+- **Emergency**: location permission granted/denied, hospital list loading/empty, call 112
+
+---
+
+## 9. Static Prototype Screen Inventory
+
+- `home`: language-first entry, privacy promise, chat/voice CTAs
+- `chat-empty`: session start and common health prompts
+- `chat-active`: text conversation with response actions
+- `chat-escalation`: urgent symptom alert and emergency CTA
+- `voice-record`: microphone and recording states
+- `voice-review`: transcript confirmation and re-record path
+- `voice-playback`: spoken response controls and text fallback
+- `health-card`: reusable formatted guidance card
+- `settings`: language, voice preferences, age group, region
+- `emergency`: call, local hospital, coming-soon video consult
+- `history-privacy`: new session, private session, delete session/message
+- `responsive`: mobile, tablet, and desktop navigation variants
+
+---
+
 ## Design System
 
 ### Colors
@@ -342,15 +383,35 @@
 ✓ Voice control support  
 ✓ Screen reader friendly labels  
 ✓ Keyboard navigation  
-✓ RTL language support (future - Tamil)  
+✓ RTL language support for future RTL languages  
 ✓ Text scaling support  
+
+---
+
+## Build Readiness Inputs
+
+Current implementation assumptions for the React scaffold:
+
+- Image attachment is excluded from MVP
+- Placeholder Hindi, Tamil, and Bengali translations are acceptable until final copy is ready
+- APIs use local mock services first
+- Health KB seed data starts with common high-risk topics: fever, diarrhea, cough/cold
+- Emergency hospital data is stubbed locally until a verified source is selected
+
+Before backend integration starts, confirm:
+
+1. Final translated UI strings for Hindi, Tamil, and Bengali
+2. Emergency hospital source for "Contact Local Hospital" and expected location-permission copy
+3. Privacy/storage behavior for local cache, server history, private sessions, and deletion
+4. Health KB seed format and the full first 100 topics
+5. Azure service keys/endpoints for non-mock development
 
 ---
 
 ## Next Steps
 
-1. Create React components based on wireframes
-2. Set up Figma design file for visual design
-3. Create component library (Storybook)
-4. Implement responsive CSS Grid/Flexbox layouts
+1. Review the browser-ready static prototype in `wireframe_prototype/index.html`
+2. Create React components based on the validated prototype screens
+3. Set up Figma design file for visual design
+4. Create component library (Storybook)
 5. Add accessibility testing (axe, WAVE)

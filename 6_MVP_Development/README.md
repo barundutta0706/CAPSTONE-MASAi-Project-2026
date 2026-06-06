@@ -38,6 +38,15 @@ Welcome! Start here to understand the SwasthyaMitra AI MVP project structure and
   - Responsive design (mobile/tablet)
   - Design system (colors, typography, spacing)
   - Accessibility features
+- **[wireframe_prototype/](./wireframe_prototype/)** - Browser-ready static prototype for reviewing the overall MVP wireframes
+  - Home, chat, voice, settings, emergency, health-card, state, and analytics screens
+  - Responsive mobile/tablet/desktop layout
+  - Static HTML/CSS/JS, no backend required
+- **[frontend/](./frontend/)** - React + TypeScript interactive MVP scaffold
+  - Uses mock APIs locally before backend integration
+  - Excludes image attachment from MVP
+  - Includes placeholder Hindi, Tamil, and Bengali UI strings
+  - Stubs health guidance and local hospital data for early interaction testing
 
 ### ⚙️ **Development Setup**
 - **[SETUP.md](./SETUP.md)** - Development environment setup guide

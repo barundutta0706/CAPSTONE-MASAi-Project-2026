@@ -286,12 +286,29 @@ npm list react react-dom typescript
 cd frontend
 
 # Start development server
-npm start
+npm run dev
 
 # Output should show:
 # Local: http://localhost:3000
 # Network: http://192.168.x.x:3000
 ```
+
+### Step 3.4: MVP React Scaffold Notes
+
+The current interactive scaffold lives in `6_MVP_Development/frontend` and uses local mock APIs first.
+
+```bash
+cd 6_MVP_Development/frontend
+npm install
+npm run dev
+```
+
+Open the Vite URL, usually `http://127.0.0.1:3000`.
+
+Current scaffold assumptions:
+- Image attachment is excluded from MVP
+- Hindi, Tamil, and Bengali copy uses placeholders
+- Chat, voice transcription, health guidance, and hospital lookup are mocked locally
 
 ---
 

@@ -32,11 +32,14 @@ Nice-to-have features. Future enhancement.
 
 **Acceptance Criteria**:
 ✓ User can type and submit text (min 5 chars, max 500 chars)
+✓ Invalid text shows inline validation before submission
 ✓ Response appears within 2 seconds (p99)
 ✓ Responses are formatted with bullet points, headers, warnings
 ✓ Responses are safe and not harmful medical advice
 ✓ Chat history persists during session
 ✓ User can copy responses to clipboard
+✓ Network/API failures show retry without losing the user's message
+✓ Image attachment is excluded from MVP unless a separate secure upload feature is approved
 
 **Implementation Details**:
 ```typescript
@@ -113,10 +116,12 @@ POST /api/v1/chat
 ✓ Record button initiates voice recording
 ✓ Visual recording indicator (pulsing animation + timer)
 ✓ Recording auto-stops after 30 seconds or manual stop
+✓ Microphone permission denied/unavailable states are handled with plain-language fallback copy
 ✓ Audio quality ≥ 16kHz mono
 ✓ Speech-to-text accuracy ≥ 85%
 ✓ Supports background noise (up to 70dB)
 ✓ User can discard and re-record
+✓ Low-confidence transcripts are shown for review before sending
 
 **Implementation**:
 ```typescript
@@ -164,6 +169,7 @@ Response:
 ✓ User can adjust speed (0.8x - 2x)
 ✓ User can adjust volume (0% - 100%)
 ✓ Supports natural pronunciation for medical terms
+✓ Text fallback remains available if audio generation fails
 ✓ Works offline after download (future)
 
 **Implementation**:
@@ -319,6 +325,7 @@ Response Style:
 ✓ All UI text translated (using i18n library)
 ✓ All responses in selected language
 ✓ Medical terminology accurate in each language
+✓ Static prototype includes representative Hindi, Tamil, and Bengali UI strings before React build
 
 **Implementation** (i18n):
 ```typescript
@@ -368,6 +375,7 @@ export function ChatInterface() {
 ✓ Conversation history stored locally (browser cache) + server
 ✓ User can start new session anytime
 ✓ Session data encrypted
+✓ Private-session mode is represented in wireframes before server-side storage is implemented
 
 ---
 
@@ -400,6 +408,7 @@ export function ChatInterface() {
   - Contact nearest hospital
   - Video consult (when available)
 ✓ Location-aware hospital list (if location permission granted)
+✓ Location denied/unavailable state shows non-location emergency guidance
 ✓ Response time to button click < 1 second
 
 ---
@@ -421,6 +430,7 @@ export function ChatInterface() {
 ✓ Shows prominent "⚠️ See doctor immediately" alert
 ✓ Offers emergency call option
 ✓ Does NOT delay response (check happens after sending response)
+✓ Static prototype includes at least one urgent-symptom conversation state
 
 ---
 

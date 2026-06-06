@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SwasthyaMitra AI Wireframe Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="side-nav" aria-label="Prototype sections">
+        <div class="brand-mark">
+          <span class="brand-icon" aria-hidden="true">+</span>
+          <div>
+            <strong>SwasthyaMitra AI</strong>
+            <span>Mobile-first MVP</span>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <button class="nav-item is-active" data-target="home">Home</button>
+          <button class="nav-item" data-target="chat">Text Chat</button>
+          <button class="nav-item" data-target="voice">Voice Mode</button>
+          <button class="nav-item" data-target="health-card">Health Card</button>
+          <button class="nav-item" data-target="settings">Settings</button>
+          <button class="nav-item" data-target="emergency">Emergency</button>
+          <button class="nav-item" data-target="states">States</button>
+          <button class="nav-item" data-target="admin">Analytics</button>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <header class="top-bar">
+          <div>
+            <p class="eyebrow">Wireframe prototype</p>
+            <h1 id="screen-title">Home</h1>
+          </div>
+          <div class="top-actions">
+            <label class="language-control">
+              <span>Language</span>
+              <select aria-label="Current language">
+                <option>हिंदी</option>
+                <option>தமிழ்</option>
+                <option>বাংলা</option>
+              </select>
+            </label>
+            <button class="icon-button danger" aria-label="Open emergency help" data-target="emergency">112</button>
+          </div>
+        </header>
+
+        <section class="screen is-active" id="home" data-title="Home">
+          <div class="phone-frame">
+            <header class="mobile-header">
+              <span class="brand-icon" aria-hidden="true">+</span>
+              <strong>SwasthyaMitra</strong>
+              <button class="small-icon" aria-label="Settings" data-target="settings">⚙</button>
+            </header>
+            <div class="welcome-panel">
+              <label class="field-label" for="welcome-language">Choose language</label>
+              <select id="welcome-language" class="wide-select">
+                <option>हिंदी (Hindi)</option>
+                <option>தமிழ் (Tamil)</option>
+                <option>বাংলা (Bengali)</option>
+              </select>
+              <div class="greeting-block">
+                <p class="large-greeting">नमस्ते</p>
+                <h2>Your AI health assistant</h2>
+                <p>Trusted guidance in simple language, with voice support and emergency routing.</p>
+              </div>
+              <div class="action-stack">
+                <button class="primary-action" data-target="chat">Start Chat</button>
+                <button class="secondary-action" data-target="voice">Use Voice</button>
+              </div>
+              <p class="trust-note">Your health questions are encrypted and used only for safe guidance.</p>
+            </div>
+          </div>
+          <aside class="context-panel">
+            <h2>First-session priorities</h2>
+            <div class="priority-list">
+              <span>One-tap language selection</span>
+              <span>Voice-first option for low-literacy users</span>
+              <span>Visible privacy and safety trust cue</span>
+              <span>Emergency access always reachable</span>
+            </div>
+          </aside>
+        </section>
+
+        <section class="screen" id="chat" data-title="Text Chat">
+          <div class="chat-layout">
+            <div class="chat-window" aria-label="Sample health conversation">
+              <header class="mobile-header">
+                <button class="small-icon" aria-label="Back to home" data-target="home">‹</button>
+                <strong>SwasthyaMitra</strong>
+                <button class="small-icon" aria-label="Settings" data-target="settings">⚙</button>
+              </header>
+              <div class="date-divider">Today, 2:30 PM</div>
+              <article class="message user-message">
+                <p>मुझे पिछले 3 दिन से बुखार है। क्या यह गंभीर है?</p>
+              </article>
+              <article class="message assistant-message">
+                <div class="message-title">बुखार के बारे में जानकारी</div>
+                <p>बुखार अक्सर संक्रमण, थकान, या मौसम बदलने से हो सकता है।</p>
+                <div class="guidance-grid">
+                  <div>
+                    <strong>घर पर देखभाल</strong>
+                    <ul>
+                      <li>पानी और तरल पदार्थ लें</li>
+                      <li>आराम करें</li>
+                      <li>तापमान नोट करें</li>
+                    </ul>
+                  </div>
+                  <div class="warning-box">
+                    <strong>डॉक्टर से मिलें</strong>
+                    <ul>
+                      <li>बुखार 3 दिन से ज्यादा रहे</li>
+                      <li>सांस लेने में कठिनाई हो</li>
+                      <li>बहुत कमजोरी या बेहोशी हो</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="feedback-row" aria-label="Response feedback">
+                  <button aria-label="Helpful response">👍</button>
+                  <button aria-label="Not helpful response">👎</button>
+                  <button>Copy</button>
+                </div>
+              </article>
+              <div class="suggestions" aria-label="Suggested follow-up questions">
+                <button>बुखार कम करने के तरीके</button>
+                <button>कब डॉक्टर के पास जाएं?</button>
+              </div>
+              <form class="chat-input">
+                <label class="sr-only" for="chat-question">Type your health question</label>
+                <input id="chat-question" value="Type your question..." />
+                <button type="button" class="mic-button" aria-label="Switch to voice mode" data-target="voice">🎤</button>
+                <button type="button" class="send-button">Send</button>
+              </form>
+            </div>
+            <aside class="workflow-strip">
+              <h2>Chat states</h2>
+              <ol>
+                <li>Input validation: 5-500 characters</li>
+                <li>Loading response within 2 seconds</li>
+                <li>Safety validation before display</li>
+                <li>Follow-up and feedback capture</li>
+              </ol>
+            </aside>
+          </div>
+        </section>
+
+        <section class="screen" id="voice" data-title="Voice Mode">
+          <div class="voice-grid">
+            <div class="voice-stage">
+              <header class="mobile-header">
+                <button class="small-icon" aria-label="Back to chat" data-target="chat">‹</button>
+                <strong>Voice Chat</strong>
+                <span class="language-pill">தமிழ்</span>
+              </header>
+              <div class="recording-orb" aria-label="Recording in progress">
+                <span></span>
+                <strong>REC</strong>
+              </div>
+              <h2>Listening...</h2>
+              <p>Speak your health question in your preferred language.</p>
+              <div class="timer">00:23 / 00:30</div>
+              <div class="action-row">
+                <button class="danger-action">Stop</button>
+                <button class="secondary-action">Cancel</button>
+              </div>
+              <section class="audio-panel">
+                <h3>Previous response</h3>
+                <div class="audio-bar" aria-label="Audio playback progress">
+                  <button aria-label="Play or pause">▶</button>
+                  <div class="progress"><span></span></div>
+                  <time>1:23 / 2:45</time>
+                </div>
+                <div class="action-row compact">
+                  <button>Replay</button>
+                  <button>Read Text</button>
+                </div>
+              </section>
+            </div>
+            <aside class="context-panel">
+              <h2>Voice controls</h2>
+              <div class="priority-list">
+                <span>Pulsing recording state with countdown</span>
+                <span>Discard and re-record path</span>
+                <span>Playback controls with transcript fallback</span>
+                <span>Large touch targets for elderly users</span>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="screen" id="health-card" data-title="Health Card">
+          <article class="health-card-detail">
+            <header>
+              <div>
+                <p class="eyebrow">Common illness</p>
+                <h2>Fever / बुखार</h2>
+              </div>
+              <span class="severity-tag soon">Monitor today</span>
+            </header>
+            <section>
+              <h3>What is it?</h3>
+              <p>Fever is a higher-than-normal body temperature, often caused by infection or inflammation.</p>
+            </section>
+            <section class="severity-grid">
+              <div class="severity urgent">
+                <strong>Urgent: call 112</strong>
+                <p>Difficulty breathing, unconsciousness, severe dehydration, or very high fever.</p>
+              </div>
+              <div class="severity soon">
+                <strong>Doctor today</strong>
+                <p>Fever lasting more than 3 days, worsening symptoms, or pregnancy-related concern.</p>
+              </div>
+              <div class="severity routine">
+                <strong>Home care</strong>
+                <p>Hydration, rest, cool compress, and temperature tracking for mild symptoms.</p>
+              </div>
+            </section>
+            <div class="action-row">
+              <button class="primary-action">More Information</button>
+              <button class="secondary-action">Share</button>
+              <button class="secondary-action">Save</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="screen" id="settings" data-title="Settings">
+          <div class="settings-board">
+            <section>
+              <h2>Language selection</h2>
+              <label class="choice-row"><input type="radio" name="language" /> தமிழ் Tamil</label>
+              <label class="choice-row"><input type="radio" name="language" /> বাংলা Bengali</label>
+              <label class="choice-row"><input type="radio" name="language" checked /> हिंदी Hindi</label>
+              <div class="coming-soon">Marathi, Kannada, and Telugu are planned after pilot validation.</div>
+            </section>
+            <section>
+              <h2>Voice preferences</h2>
+              <label class="range-row">Speed <input type="range" min="1" max="5" value="2" /></label>
+              <label class="range-row">Volume <input type="range" min="1" max="5" value="4" /></label>
+              <div class="segmented-control" role="group" aria-label="Voice gender">
+                <button>Male</button>
+                <button class="is-selected">Female</button>
+              </div>
+            </section>
+            <section>
+              <h2>User profile</h2>
+              <label class="choice-row"><input type="radio" name="age" /> Child</label>
+              <label class="choice-row"><input type="radio" name="age" checked /> Adult</label>
+              <label class="choice-row"><input type="radio" name="age" /> Senior</label>
+              <div class="segmented-control wide" role="group" aria-label="Region">
+                <button>Urban</button>
+                <button class="is-selected">Semi-urban</button>
+                <button>Rural</button>
+              </div>
+            </section>
+            <footer class="settings-footer">
+              <button class="primary-action">Save</button>
+              <button class="secondary-action" data-target="chat">Cancel</button>
+            </footer>
+          </div>
+        </section>
+
+        <section class="screen" id="emergency" data-title="Emergency">
+          <div class="emergency-flow">
+            <div>
+              <p class="eyebrow">Escalation flow</p>
+              <h2>Need immediate help?</h2>
+              <p>Use this path for red-flag symptoms or when the assistant cannot safely answer.</p>
+            </div>
+            <a class="call-button" href="tel:112">Call 112</a>
+            <button class="secondary-action">Find Local Hospital</button>
+            <button class="secondary-action" disabled>Video Consult</button>
+            <section class="hospital-list" aria-label="Nearby care options">
+              <h3>Nearby care</h3>
+              <div><strong>Primary Health Centre</strong><span>2.1 km</span></div>
+              <div><strong>District Hospital</strong><span>8.4 km</span></div>
+            </section>
+            <section class="red-flags">
+              <h3>Urgent symptoms</h3>
+              <ul>
+                <li>Severe chest pain</li>
+                <li>Difficulty breathing</li>
+                <li>Loss of consciousness</li>
+                <li>Severe bleeding</li>
+                <li>Choking or airway obstruction</li>
+              </ul>
+            </section>
+            <button class="primary-action" data-target="chat">Back to Chat</button>
+          </div>
+        </section>
+
+        <section class="screen" id="states" data-title="States">
+          <div class="state-grid">
+            <section class="state-card">
+              <span class="state-label warning">Voice</span>
+              <h2>Mic permission denied</h2>
+              <p>Microphone access is blocked. Text chat remains available.</p>
+              <div class="action-row compact">
+                <button class="primary-action" data-target="chat">Use Text</button>
+                <button class="secondary-action">Retry</button>
+              </div>
+            </section>
+            <section class="state-card">
+              <span class="state-label info">Transcript</span>
+              <h2>Low confidence</h2>
+              <p>“मेरे सिर में दर्द है”</p>
+              <div class="action-row compact">
+                <button class="primary-action">Confirm</button>
+                <button class="secondary-action">Record Again</button>
+              </div>
+            </section>
+            <section class="state-card">
+              <span class="state-label danger">Network</span>
+              <h2>Response delayed</h2>
+              <p>Connection is slow. Retry or call emergency help if symptoms are serious.</p>
+              <div class="action-row compact">
+                <button class="primary-action">Retry</button>
+                <button class="danger-action" data-target="emergency">112</button>
+              </div>
+            </section>
+            <section class="state-card">
+              <span class="state-label neutral">History</span>
+              <h2>No saved conversations</h2>
+              <p>Start a new session to ask a health question.</p>
+              <button class="primary-action" data-target="home">New Session</button>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" id="admin" data-title="Analytics">
+          <div class="dashboard">
+            <section class="metric">
+              <span>Monthly conversations</span>
+              <strong>12.4k</strong>
+              <small>+18% pilot growth</small>
+            </section>
+            <section class="metric">
+              <span>Voice completion</span>
+              <strong>82%</strong>
+              <small>Target: 80%+</small>
+            </section>
+            <section class="metric">
+              <span>Safe answer rate</span>
+              <strong>99.2%</strong>
+              <small>Escalations audited</small>
+            </section>
+            <section class="panel-table">
+              <h2>Topic distribution</h2>
+              <div class="table-row"><span>Fever and cough</span><b>31%</b></div>
+              <div class="table-row"><span>Maternal health</span><b>22%</b></div>
+              <div class="table-row"><span>Medicine explanation</span><b>19%</b></div>
+              <div class="table-row"><span>Child health</span><b>15%</b></div>
+            </section>
+            <section class="panel-table">
+              <h2>Language usage</h2>
+              <div class="bar-row"><span>Hindi</span><div><i style="width: 62%"></i></div></div>
+              <div class="bar-row"><span>Tamil</span><div><i style="width: 24%"></i></div></div>
+              <div class="bar-row"><span>Bengali</span><div><i style="width: 14%"></i></div></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./script.js"></script>
+  </body>
+</html>
