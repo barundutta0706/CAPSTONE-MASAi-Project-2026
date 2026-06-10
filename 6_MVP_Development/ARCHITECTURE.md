@@ -35,8 +35,8 @@
 │  │  └──────────────────────────────────────┘ │  │
 │  │  ┌──────────────────────────────────────┐ │  │
 │  │  │  Voice Processing                    │ │  │
-│  │  │  - Speech-to-Text (Azure Speech)     │ │  │
-│  │  │  - Text-to-Speech (Azure Speech)     │ │  │
+│  │  │  - Speech-to-Text (Sarvam AI)        │ │  │
+│  │  │  - Text-to-Speech (Sarvam AI)        │ │  │
 │  │  │  - Voice Language Support            │ │  │
 │  │  └──────────────────────────────────────┘ │  │
 │  │  ┌──────────────────────────────────────┐ │  │
@@ -54,8 +54,8 @@
 │   Database     │ │ Cache Layer │ │  External APIs  │
 │                │ │ (Redis)     │ │                 │
 │ ┌────────────┐ │ │             │ │ ┌──────────────┐│
-│ │ Health KB  │ │ │ Session     │ │ │Azure Speech  ││
-│ │ Metadata   │ │ │ Cache       │ │ │Services      ││
+│ │ Health KB  │ │ │ Session     │ │ │Sarvam AI     ││
+│ │ Metadata   │ │ │ Cache       │ │ │Voice Services││
 │ │ User Data  │ │ │ Query Cache │ │ ├──────────────┤│
 │ │ Logs       │ │ │             │ │ │Azure OpenAI  ││
 │ └────────────┘ │ │             │ │ │(LLM)         ││
@@ -90,13 +90,13 @@ User Output
 ```
 Voice Input (Audio)
     ↓
-Speech-to-Text (Azure Speech Services)
+Speech-to-Text (Sarvam AI)
     ↓
 Text Processing (Language Detection + Cleanup)
     ↓
 [Same as Text Chat Flow Above]
     ↓
-Text-to-Speech (Azure Speech Services)
+Text-to-Speech (Sarvam AI)
     ↓
 Voice Output (Audio)
 ```
@@ -125,7 +125,7 @@ Voice Output (Audio)
 - **Language Support** (translations, culturally appropriate phrasing)
 
 ### 3.4 External Services
-- **Azure Speech Services**: Speech-to-text, text-to-speech
+- **Sarvam AI Voice APIs**: Speech-to-text, text-to-speech for Indian languages
 - **Azure OpenAI**: GPT for response generation
 - **Azure Cognitive Search**: Health knowledge base search
 - **Azure Application Insights**: Monitoring & logging
@@ -138,7 +138,7 @@ Voice Output (Audio)
 | **Backend** | Python 3.11 + FastAPI | Great for ML/AI, async support, easy deployment |
 | **Database** | PostgreSQL | ACID compliance, JSON support, vector search |
 | **Cache** | Redis | Session management, query caching |
-| **Voice** | Azure Speech Services | Multi-language, offline support planned |
+| **Voice** | Sarvam AI | Optimized for India-specific languages |
 | **LLM** | Azure OpenAI | Reliable, enterprise-grade |
 | **Containerization** | Docker | Local dev consistency, production deployment |
 | **IaC** | Bicep/Terraform | Infrastructure as code for Azure |

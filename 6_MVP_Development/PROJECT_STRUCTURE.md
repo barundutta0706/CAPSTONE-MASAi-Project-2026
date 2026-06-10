@@ -32,7 +32,7 @@ swasthyamitra-ai/
 │   │   │   ├── language_processor.py     # Language detection, switching
 │   │   │   ├── health_retriever.py       # Health KB search
 │   │   │   ├── llm_service.py            # Azure OpenAI integration
-│   │   │   ├── voice_service.py          # Azure Speech Services
+│   │   │   ├── voice_service.py          # Sarvam AI Voice APIs
 │   │   │   ├── safety_validator.py       # Content safety checks
 │   │   │   └── embeddings.py             # Vector search
 │   │   │

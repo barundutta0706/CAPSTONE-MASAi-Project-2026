@@ -404,7 +404,7 @@ Before backend integration starts, confirm:
 2. Emergency hospital source for "Contact Local Hospital" and expected location-permission copy
 3. Privacy/storage behavior for local cache, server history, private sessions, and deletion
 4. Health KB seed format and the full first 100 topics
-5. Azure service keys/endpoints for non-mock development
+5. Sarvam AI and Azure service keys/endpoints for non-mock development
 
 ---
 

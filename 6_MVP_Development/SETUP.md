@@ -40,9 +40,8 @@ cp deployment/.env.example deployment/.env
 DATABASE_URL=postgresql://user:password@localhost:5432/swasthya_db
 REDIS_URL=redis://localhost:6379/0
 
-# Azure Services
-AZURE_SPEECH_KEY=your_speech_key
-AZURE_SPEECH_REGION=eastus
+# External APIs (Sarvam & Azure)
+SARVAM_API_KEY=your_sarvam_api_key
 AZURE_OPENAI_KEY=your_openai_key
 AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
 
@@ -133,8 +132,8 @@ sqlalchemy==2.0.23
 psycopg2-binary==2.9.9
 alembic==1.12.1
 
-# Azure Services
-azure-cognitiveservices-speech==1.33.1
+# External APIs (Sarvam & Azure)
+sarvamai==0.1.0
 openai==1.3.0
 
 # Data Processing
@@ -548,7 +547,7 @@ npm test -- --watch
 | **Python venv not activating** | Check path: `which python` should show venv path |
 | **npm install fails** | Clear cache: `npm cache clean --force` then retry |
 | **CORS errors** | Check `CORS_ORIGINS` in backend `.env` |
-| **Azure API errors** | Verify keys in `.env` and check quota in Azure portal |
+| **API errors** | Verify keys in `.env` and check quota in dashboards |
 
 ---
 

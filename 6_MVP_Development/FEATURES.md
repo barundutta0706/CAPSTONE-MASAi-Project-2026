@@ -130,13 +130,19 @@ navigator.mediaDevices.getUserMedia({ audio: true })
   .then(stream => {
     const recorder = new MediaRecorder(stream);
     recorder.start();
+```typescript
+// Web Audio API for recording
+navigator.mediaDevices.getUserMedia({ audio: true })
+  .then(stream => {
+    const recorder = new MediaRecorder(stream);
+    recorder.start();
     // ... recording logic
     recorder.stop();
     const blob = new Blob(chunks, { type: 'audio/wav' });
     // Send to backend
   });
 
-// Backend
+// Backend (using Sarvam AI Speech-to-Text: saaras:v3)
 POST /api/v1/voice/transcribe
 {
   "audio": "<base64 encoded audio>",
@@ -174,19 +180,21 @@ Response:
 
 **Implementation**:
 ```typescript
-// Azure Speech Services (Text-to-Speech)
-POST https://[region].tts.speech.microsoft.com/cognitiveservices/v1
+// Sarvam AI (Text-to-Speech)
+POST https://api.sarvam.ai/text-to-speech
 
 Headers:
-  Ocp-Apim-Subscription-Key: [key]
-  Content-Type: application/ssml+xml
+  api-subscription-key: [key]
+  Content-Type: application/json
 
 Body:
-<speak>
-  <voice name="hi-IN-SwaraNeural">
-    आपके सिर दर्द के लिए...
-  </voice>
-</speak>
+{
+  "text": "आपके सिर दर्द के लिए...",
+  "speaker": "meera",
+  "model": "bulbul:v3",
+  "speech_sample_rate": 16000,
+  "enable_preprocessing": true
+}
 
 // Frontend: Play using Web Audio API
 const audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -201,9 +209,9 @@ audio.play();
 **Feature**: Different voice options for each language with natural accent.
 
 **Voice Options**:
-- **Hindi**: Swara (female), Karan (male)
-- **Tamil**: Pallavi (female), Venkatesh (male)
-- **Bengali**: Monika (female), Rajesh (male)
+- **Hindi**: meera (default), generic male/female models
+- **Tamil**: Sarvam Tamil speaker profiles
+- **Bengali**: Sarvam Bengali speaker profiles
 
 **Acceptance Criteria**:
 ✓ Users can select male/female voice
@@ -538,6 +546,6 @@ def log_interaction(session_id, query, response, satisfaction):
 
 1. Create backend endpoints for each feature
 2. Build React components following wireframes
-3. Integrate Azure Speech Services
+3. Integrate Sarvam AI Voice Services
 4. Set up testing suite
 5. Create E2E tests for critical flows

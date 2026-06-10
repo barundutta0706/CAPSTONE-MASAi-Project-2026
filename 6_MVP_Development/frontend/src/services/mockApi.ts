@@ -29,6 +29,8 @@ export async function sendMockChat(
   const context = `${profile.ageGroup}, ${profile.region}`;
 
   return {
+    id: "mock-msg-id",
+    session_id: "mock-session-id",
     escalationRecommended,
     answer:
       language === "hi"

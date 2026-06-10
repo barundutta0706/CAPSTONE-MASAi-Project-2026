@@ -149,7 +149,7 @@ Use **FEATURES.md** to:
 | **Frontend** | React 18 + TypeScript | Modern, component-based, large ecosystem |
 | **Database** | PostgreSQL | ACID, JSON support, vector search ready |
 | **Cache** | Redis | Session management, query caching |
-| **Voice** | Azure Speech Services | Multi-language, reliable, enterprise-grade |
+| **Voice** | Sarvam AI | Optimized for India-specific languages |
 | **LLM** | Azure OpenAI | GPT-3.5/4, enterprise support |
 | **Container** | Docker | Local dev consistency, production deployment |
 | **IaC** | Bicep | Azure-native, easier than ARM templates |
