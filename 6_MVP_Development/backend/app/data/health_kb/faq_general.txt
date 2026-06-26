@@ -1,0 +1,18 @@
+Title: Prescription Terminology Guidelines
+Content: Understanding doctor prescriptions:
+- OD: Once daily (दिन में एक बार / दिवसातून एकदा)
+- BD/BDS: Twice daily (दिन में दो बार / दिवसातून दोनदा)
+- TD/TDS: Three times daily (दिन में तीन बार / दिवसातून तीन वेळा)
+- QDS: Four times daily (दिन में चार बार / दिवसातून चार वेळा)
+- HS: At bedtime (सोते समय / झोपण्यापूर्वी)
+- AC: Before food (भोजन से पहले / जेवणापूर्वी)
+- PC: After food (भोजन के बाद / जेवणानंतर)
+Always consult your pharmacist to confirm the instructions and never alter dosages yourself.
+
+Title: When to Consult a Doctor
+Content: Consult a medical professional for common symptoms:
+- Persistent mild fever lasting more than 3 days.
+- Chronic dry cough or congestion.
+- Mild recurring headache that does not resolve with rest.
+- Minor stomach aches, indigestion, or flatulence.
+Getting an early checkup prevents minor health issues from becoming major chronic diseases. Do not self-medicate with strong antibiotics.

@@ -4,7 +4,6 @@ import type { LanguageCode } from "../types";
 
 const LANGUAGES: { code: LanguageCode; label: string; native: string; flag: string }[] = [
   { code: "hi", label: "Hindi", native: "हिंदी", flag: "🇮🇳" },
-  { code: "mr", label: "Marathi", native: "मराठी", flag: "🇮🇳" },
   { code: "ta", label: "Tamil", native: "தமிழ்", flag: "🇮🇳" },
   { code: "bn", label: "Bengali", native: "বাংলা", flag: "🇮🇳" },
 ];

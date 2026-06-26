@@ -121,3 +121,87 @@ export async function getHospitals(city: string = "default"): Promise<any> {
   }
   return await response.json();
 }
+
+export async function uploadPrescriptionOCR(file: File, language: LanguageCode): Promise<{ transcription: string }> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("language", language);
+
+  const response = await fetch(`${BASE_URL}/ocr`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || "OCR transcription failed");
+  }
+
+  return await response.json();
+}
+
+export interface QueuePass {
+  pass_id: string;
+  token_number: number;
+  queue_position: number;
+  estimated_wait_minutes: number;
+  hospital_name: string;
+  city: string;
+  patient_name: string;
+  rights_broadcast_text: string;
+}
+
+export async function bookQueueToken(
+  hospitalName: string,
+  city: string,
+  patientName: string,
+  language: LanguageCode
+): Promise<QueuePass> {
+  const response = await fetch(`${BASE_URL}/queue/book`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      hospital_name: hospitalName,
+      city,
+      patient_name: patientName,
+      language,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || "Queue token booking failed");
+  }
+
+  return await response.json();
+}
+
+export interface ConsultResponse {
+  transcript: string;
+  plain_answer: string;
+  escalation_level: "normal" | "urgent";
+  language: LanguageCode;
+}
+
+export async function sendVoiceConsult(
+  audioBlob: Blob,
+  language: LanguageCode
+): Promise<ConsultResponse> {
+  const formData = new FormData();
+  formData.append("audio", audioBlob, "user_audio.webm");
+  formData.append("language", language);
+
+  const response = await fetch("/api/consult", {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || "Voice consultation failed");
+  }
+
+  return await response.json();
+}

@@ -7,12 +7,12 @@ def call_llm(query: str, language: str, profile_desc: str, kb_topic: Optional[Di
     localized templates using the retrieved knowledge base topic.
     Supports: Hindi (hi), Tamil (ta), Bengali (bn), Marathi (mr).
     """
-    
+
     # 1. Check if LLM Keys exist for Gemini, Azure OpenAI, or standard OpenAI
     has_gemini = bool(settings.GEMINI_API_KEY)
     has_azure = bool(settings.AZURE_OPENAI_KEY and settings.AZURE_OPENAI_ENDPOINT)
     has_openai = bool(settings.OPENAI_API_KEY)
-    
+
     if has_gemini or has_azure or has_openai:
         try:
             from openai import OpenAI
@@ -21,7 +21,7 @@ def call_llm(query: str, language: str, profile_desc: str, kb_topic: Optional[Di
                     api_key=settings.GEMINI_API_KEY,
                     base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
                 )
-                model_name = "gemini-1.5-flash"  # Fixed: was gemini-flash-latest (invalid)
+                model_name = "gemini-2.5-flash"  # Fixed: was gemini-flash-latest (invalid)
             elif has_azure:
                 from openai import AzureOpenAI
                 client = AzureOpenAI(
@@ -95,7 +95,7 @@ Health Question (asked in {lang_name}): "{query}"
 Respond COMPLETELY in {lang_name}. No English allowed.
 """
 
-            
+
             completion = client.chat.completions.create(
                 model=model_name,
                 messages=[
@@ -120,7 +120,7 @@ Respond COMPLETELY in {lang_name}. No English allowed.
         return fallbacks.get(language, fallbacks["hi"])
 
     title = kb_topic.get(f"title_{language}", kb_topic.get("title_en"))
-    
+
     if language == "hi":
         home_care = "\n- ".join(kb_topic.get("home_care_hi", []))
         see_doctor = "\n- ".join(kb_topic.get("see_doctor_hi", []))
@@ -188,3 +188,98 @@ Respond COMPLETELY in {lang_name}. No English allowed.
 - {urgent}
 
 *এটি চূড়ান্ত চিকিৎসা নয়। জটিলতায় অবিলম্বে নিকটস্থ হাসপাতালে যান।*"""
+
+
+def call_llm_vision(image_bytes: bytes, mime_type: str, language: str) -> str:
+    """
+    Analyzes a prescription image using Gemini 1.5 Flash, extracting details
+    and translating them into the target localized language.
+    """
+    import base64
+    has_gemini = bool(settings.GEMINI_API_KEY)
+    has_azure = bool(settings.AZURE_OPENAI_KEY and settings.AZURE_OPENAI_ENDPOINT)
+    has_openai = bool(settings.OPENAI_API_KEY)
+
+    if not (has_gemini or has_azure or has_openai):
+        fallbacks = {
+            "hi": "चिकित्सक का पर्चा: पेरासिटामोल ५०० मिलीग्राम, दिन में दो बार भोजन के बाद लें। (सेंसर से सिम्युलेटेड परिणाम)",
+            "ta": "மருந்துவர் பரிந்துரை: பாராசிட்டமால் 500 மிகி, உணவுக்கு பின் இருமுறை எடுக்கவும். (மாதிரி முடிவு)",
+            "mr": "औषधोपचार चिठ्ठी: पॅरासिटामॉल ५०० मिग्रॅ, जेवणानंतर दिवसातून दोनदा घ्या. (सिम्युलेटेड निकाल)",
+            "bn": "প্রেসক্রিপশন: প্যারাসিটামল ৫০০ মিলিগ্রাম, দিনে দুইবার খাবারের পর। (সিমুলেটেড ফলাফল)"
+        }
+        return fallbacks.get(language, fallbacks["hi"])
+
+    try:
+        from openai import OpenAI
+        base64_image = base64.b64encode(image_bytes).decode("utf-8")
+
+        if has_gemini:
+            client = OpenAI(
+                api_key=settings.GEMINI_API_KEY,
+                base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
+            )
+            model_name = "gemini-2.5-flash"
+        elif has_azure:
+            from openai import AzureOpenAI
+            client = AzureOpenAI(
+                api_key=settings.AZURE_OPENAI_KEY,
+                api_version="2023-05-15",
+                azure_endpoint=settings.AZURE_OPENAI_ENDPOINT
+            )
+            model_name = "gpt-4-vision-preview"
+        else:
+            client = OpenAI(api_key=settings.OPENAI_API_KEY)
+            model_name = "gpt-4o"
+
+        lang_map = {"hi": "Hindi", "ta": "Tamil", "bn": "Bengali", "mr": "Marathi"}
+        lang_name = lang_map.get(language, "Hindi")
+        lang_script = {
+            "hi": "हिंदी",
+            "mr": "मराठी",
+            "ta": "தமிழ்",
+            "bn": "বাংলা"
+        }.get(language, "हिंदी")
+
+        system_instruction = f"""
+You are SwasthyaMitra, a translation and OCR helper for rural medical assistance.
+Analyze the uploaded medical prescription image.
+Perform the following:
+1. Transcribe the prescription text.
+2. Translate all instructions into {lang_name} ({lang_script}) strictly. Do not use English words unless they are essential drug names.
+3. Structure clearly:
+   - "दवाइयों के नाम और खुराक" / "மருந்துகள் மற்றும் அளவு" / "ওষুধের নাম এবং ডোজ" / "औषधांचे नाव आणि डोस"
+   - "परहेज और निर्देश" / "வழிகாட்டுतले" / "নির্দেশাবলী" / "मार्गदर्शन आणि सूचना"
+Keep the response clear, accurate, and short (max 200 words).
+"""
+
+        user_content = [
+            {"type": "text", "text": f"Transcribe this prescription and explain it in {lang_name} ({lang_script})."},
+            {
+                "type": "image_url",
+                "image_url": {
+                    "url": f"data:{mime_type};base64,{base64_image}"
+                }
+            }
+        ]
+
+        completion = client.chat.completions.create(
+            model=model_name,
+            messages=[
+                {"role": "system", "content": system_instruction},
+                {"role": "user", "content": user_content}
+            ],
+            temperature=0.1,
+            max_tokens=500
+        )
+        return completion.choices[0].message.content
+    except Exception as e:
+        import traceback
+        print(f"Error in call_llm_vision: {str(e)}")
+        traceback.print_exc()
+        fallbacks = {
+            "hi": f"पर्चा विश्लेषण त्रुटि। (त्रुटि: {str(e)}). कृपया डॉक्टर से पुष्टि करें।",
+            "ta": f"பரிந்துரை பகுப்பாய்வு பிழை. (பிழை: {str(e)}). மருத்துவரிடம் உறுதிப்படுத்தவும்.",
+            "mr": f"औषध पत्र विश्लेषण त्रुटी. (त्रुटी: {str(e)}). डॉक्टरांशी संपर्क साधा.",
+            "bn": f"প্রেসক্রিপশন বিশ্লেষণে সমস্যা হয়েছে। (ত্রুটি: {str(e)}). চিকিৎসকের পরামর্শ নিন।"
+        }
+        return fallbacks.get(language, fallbacks["hi"])

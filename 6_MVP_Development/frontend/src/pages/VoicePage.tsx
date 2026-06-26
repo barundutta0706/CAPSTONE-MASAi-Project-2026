@@ -1,39 +1,29 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
-import { sendLiveChat } from "../services/api";
+import { sendVoiceConsult, sendLiveChat } from "../services/api";
 import type { Message, LanguageCode } from "../types";
-
-// Browser Speech API type declarations
-declare global {
-  interface Window {
-    SpeechRecognition: typeof SpeechRecognition;
-    webkitSpeechRecognition: typeof SpeechRecognition;
-  }
-}
 
 type VoiceState =
   | "idle"
   | "recording"
   | "processing"
-  | "review"
   | "playing"
   | "permission_denied"
   | "unsupported";
 
-// Maps our language codes to BCP-47 tags for Web Speech API
 const LANG_BCP47: Record<LanguageCode, string> = {
   hi: "hi-IN",
-  mr: "mr-IN",
   ta: "ta-IN",
   bn: "bn-IN",
+  mr: "mr-IN", // keep in types/map just in case, but filter from options
 };
 
 const LANG_LABEL: Record<LanguageCode, string> = {
   hi: "हिंदी",
-  mr: "मराठी",
   ta: "தமிழ்",
   bn: "বাংলা",
+  mr: "मराठी",
 };
 
 const UI: Record<LanguageCode, Record<string, string>> = {
@@ -58,30 +48,6 @@ const UI: Record<LanguageCode, Record<string, string>> = {
     retry: "पुनः प्रयास करें",
     use_text: "टेक्स्ट चैट करें",
     unsupported: "यह ब्राउज़र वॉयस रिकॉर्डिंग को सपोर्ट नहीं करता। Chrome/Edge का उपयोग करें।",
-    low_conf: "कम विश्वसनीयता — कृपया जाँचें",
-  },
-  mr: {
-    tap: "विचारण्यासाठी टॅप करा",
-    instruction: "तुमच्या भाषेत आरोग्य प्रश्न विचारा.",
-    listening: "ऐकत आहे...",
-    speak_clearly: "कृपया स्पष्ट बोला",
-    processing: "प्रक्रिया सुरू आहे...",
-    transcribing: "आवाज समजत आहे...",
-    we_heard: "आम्ही ऐकले:",
-    send: "पाठवा",
-    record_again: "पुन्हा रेकॉर्ड करा",
-    response: "सहाय्यकाचा आवाज ऐका",
-    speak_again: "पुन्हा विचारा",
-    go_chat: "चॅटवर जा",
-    replay: "पुन्हा ऐका",
-    read_text: "मजकूर वाचा",
-    hide_text: "मजकूर लपवा",
-    mic_denied: "मायक्रोफोनची परवानगी नाकारली",
-    mic_denied_msg: "कृपया ब्राउझरमध्ये मायक्रोफोनची परवानगी द्या.",
-    retry: "पुन्हा प्रयत्न करा",
-    use_text: "मजकूर चॅट वापरा",
-    unsupported: "हा ब्राउझर व्हॉइस रेकॉर्डिंग सपोर्ट करत नाही. Chrome वापरा.",
-    low_conf: "कमी विश्वसनीयता — कृपया तपासा",
   },
   ta: {
     tap: "பேச தட்டவும்",
@@ -104,7 +70,6 @@ const UI: Record<LanguageCode, Record<string, string>> = {
     retry: "மீண்டும் முயற்சி",
     use_text: "உரை அரட்டை பயன்படுத்து",
     unsupported: "இந்த உலாவி குரல் பதிவை ஆதரிக்கவில்லை. Chrome பயன்படுத்தவும்.",
-    low_conf: "குறைந்த நம்பகத்தன்மை — சரிபார்க்கவும்",
   },
   bn: {
     tap: "বলতে ট্যাপ করুন",
@@ -127,8 +92,29 @@ const UI: Record<LanguageCode, Record<string, string>> = {
     retry: "পুনরায় চেষ্টা করুন",
     use_text: "টেক্সট চ্যাট ব্যবহার করুন",
     unsupported: "এই ব্রাউজার ভয়েস রেকর্ডিং সমর্থন করে না। Chrome ব্যবহার করুন।",
-    low_conf: "কম নির্ভরযোগ্যতা — যাচাই করুন",
   },
+  mr: {
+    tap: "विचारण्यासाठी टॅप करा",
+    instruction: "तुमच्या भाषेत आरोग्य प्रश्न विचारा.",
+    listening: "ऐकत आहे...",
+    speak_clearly: "कृपया स्पष्ट बोला",
+    processing: "प्रक्रिया सुरू आहे...",
+    transcribing: "आवाज समजत आहे...",
+    we_heard: "आम्ही ऐकले:",
+    send: "पाठवा",
+    record_again: "पुन्हा रेकॉर्ड करा",
+    response: "सहाय्यकाचा आवाज ऐका",
+    speak_again: "पुन्हा विचारा",
+    go_chat: "चॅटवर जा",
+    replay: "पुन्हा ऐका",
+    read_text: "मजकूर वाचा",
+    hide_text: "मजकूर लपवा",
+    mic_denied: "मायक्रोफोनची परवानगी नाकारली",
+    mic_denied_msg: "कृपया ब्राउझरमध्ये मायक्रोफोनची परवानगी द्या.",
+    retry: "पुन्हा प्रयत्न करा",
+    use_text: "मजकूर चॅट वापरा",
+    unsupported: "हा ब्राउझर व्हॉइस रेकॉर्डिंग सपोर्ट करत नाही. Chrome वापरा.",
+  }
 };
 
 export default function VoicePage() {
@@ -138,22 +124,21 @@ export default function VoicePage() {
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
   const [timer, setTimer] = useState(0);
   const [transcription, setTranscription] = useState("");
-  const [confidence, setConfidence] = useState(1.0);
   const [chatResponseText, setChatResponseText] = useState("");
+  const [escalationLevel, setEscalationLevel] = useState<"normal" | "urgent">("normal");
   const [showTextFallback, setShowTextFallback] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [remindLater, setRemindLater] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
 
   const timerRef = useRef<number | null>(null);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const synthRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioStreamRef = useRef<MediaStream | null>(null);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
 
-  const t = UI[language];
-
-  // ── Check Web Speech API support ──────────────────────────────────
-  const SpeechRec =
-    typeof window !== "undefined"
-      ? window.SpeechRecognition || window.webkitSpeechRecognition
-      : null;
+  const t = UI[language] || UI["hi"];
 
   // ── Recording timer tick ──────────────────────────────────────────
   useEffect(() => {
@@ -162,7 +147,7 @@ export default function VoicePage() {
       timerRef.current = window.setInterval(() => {
         setTimer((prev) => {
           if (prev >= 29) {
-            stopRecognition();
+            stopRecording();
             return 30;
           }
           return prev + 1;
@@ -174,119 +159,159 @@ export default function VoicePage() {
         timerRef.current = null;
       }
     }
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
   }, [voiceState]);
 
   // ── Cleanup on unmount ────────────────────────────────────────────
   useEffect(() => {
     return () => {
-      recognitionRef.current?.abort();
+      if (audioElRef.current) {
+        audioElRef.current.pause();
+      }
       window.speechSynthesis?.cancel();
     };
   }, []);
 
-  const stopRecognition = useCallback(() => {
-    recognitionRef.current?.stop();
-  }, []);
+  // ── Start Audio Recording ─────────────────────────────────────────
+  const startRecording = async () => {
+    audioChunksRef.current = [];
+    setRemindLater(false);
 
-  // ── START: Launch browser STT ────────────────────────────────────
-  const handleStartRecording = () => {
-    if (!SpeechRec) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setVoiceState("unsupported");
       return;
     }
 
-    const recognition = new SpeechRec();
-    recognition.lang = LANG_BCP47[language];
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-    recognitionRef.current = recognition;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioStreamRef.current = stream;
 
-    recognition.onstart = () => {
+      // Determine supported mime type
+      let options = { mimeType: "audio/webm" };
+      if (!MediaRecorder.isTypeSupported("audio/webm")) {
+        options = { mimeType: "audio/ogg" };
+      }
+      if (!MediaRecorder.isTypeSupported("audio/ogg")) {
+        options = { mimeType: "" }; // Let browser choose
+      }
+
+      const mediaRecorder = new MediaRecorder(stream, options);
+      mediaRecorderRef.current = mediaRecorder;
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = async () => {
+        const mimeType = mediaRecorder.mimeType || "audio/webm";
+        const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
+        await uploadAudio(audioBlob);
+      };
+
+      mediaRecorder.start(250); // Slice every 250ms
       setVoiceState("recording");
       setTimer(0);
-    };
-
-    recognition.onresult = (event) => {
-      const result = event.results[0][0];
-      setTranscription(result.transcript.trim());
-      setConfidence(result.confidence || 0.9);
-      setVoiceState("review");
-    };
-
-    recognition.onerror = (event) => {
-      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        setVoiceState("permission_denied");
-      } else {
-        // Network error / aborted — go back to idle with transcription fallback
-        setVoiceState("idle");
-      }
-    };
-
-    recognition.onend = () => {
-      // If still in recording state and no result, go idle
-      setVoiceState((prev) => (prev === "recording" ? "idle" : prev));
-    };
-
-    try {
-      recognition.start();
-    } catch {
+    } catch (err) {
+      console.error("Microphone access denied:", err);
       setVoiceState("permission_denied");
     }
   };
 
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
+    if (audioStreamRef.current) {
+      audioStreamRef.current.getTracks().forEach((track) => track.stop());
+    }
+  };
+
   const handleCancelRecording = () => {
-    recognitionRef.current?.abort();
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
+    if (audioStreamRef.current) {
+      audioStreamRef.current.getTracks().forEach((track) => track.stop());
+    }
+    audioChunksRef.current = [];
     setVoiceState("idle");
     setTimer(0);
   };
 
-  const handleStopRecording = () => {
-    stopRecognition(); // triggers onresult → "review"
-  };
-
-  // ── CONFIRM: Send transcript to backend, then TTS ────────────────
-  const handleConfirmTranscript = async () => {
+  // ── Upload Audio and Execute RAG Pipeline ────────────────────────
+  const uploadAudio = async (blob: Blob) => {
     setVoiceState("processing");
     try {
+      // 1. Send audio file to consult endpoint
+      const response = await sendVoiceConsult(blob, language);
+      setTranscription(response.transcript);
+      setChatResponseText(response.plain_answer);
+      setEscalationLevel(response.escalation_level);
+
+      // 2. Save questions/replies to app session context
       const userMsg: Message = {
         id: `user-${Date.now()}`,
         role: "user",
-        content: transcription,
+        content: response.transcript,
       };
-      setMessages((prev) => [...prev, userMsg]);
-
-      const chatRes = await sendLiveChat(transcription, language, profile, sessionId);
-      if (!sessionId && chatRes.session_id) {
-        setSessionId(chatRes.session_id);
-      }
-      setChatResponseText(chatRes.answer);
-
       const assistantMsg: Message = {
-        id: chatRes.id,
+        id: `assistant-${Date.now()}`,
         role: "assistant",
-        content: chatRes.answer,
-        escalationRecommended: chatRes.escalationRecommended,
-        followUps: chatRes.followUps,
+        content: response.plain_answer,
+        escalationRecommended: response.escalation_level === "urgent",
       };
-      setMessages((prev) => [...prev, assistantMsg]);
-
-      // ── TTS: Use Web Speech Synthesis (always available, free) ──
-      speakText(chatRes.answer);
+      setMessages((prev) => [...prev, userMsg, assistantMsg]);
 
       setVoiceState("playing");
       setShowTextFallback(false);
-    } catch {
+
+      // 3. Spoken TTS output
+      await playResponseAudio(response.plain_answer);
+    } catch (error) {
+      console.error("Consultation upload failed:", error);
       setVoiceState("idle");
     }
   };
 
-  // ── Web Speech Synthesis TTS ─────────────────────────────────────
-  const speakText = (text: string) => {
+  // ── Play Synthesized Audio (Sarvam AI API first, WebSpeech second) ─
+  const playResponseAudio = async (text: string) => {
+    try {
+      if (audioElRef.current) {
+        audioElRef.current.pause();
+        audioElRef.current = null;
+      }
+      window.speechSynthesis?.cancel();
+
+      // Request synthesized voice blob from backend
+      const { synthesizeLiveVoice } = await import("../services/api");
+      const audioBlob = await synthesizeLiveVoice(text, language, profile.voiceGender);
+
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+      audioElRef.current = audio;
+
+      audio.onplay = () => setIsPlaying(true);
+      audio.onended = () => setIsPlaying(false);
+      audio.onerror = () => {
+        fallbackSpeak(text);
+      };
+
+      audio.play();
+      setIsPlaying(true);
+    } catch (e) {
+      console.error("Backend TTS synthesis failed, using browser fallback:", e);
+      fallbackSpeak(text);
+    }
+  };
+
+  const fallbackSpeak = (text: string) => {
     window.speechSynthesis?.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = LANG_BCP47[language];
+    utter.lang = LANG_BCP47[language] || "hi-IN";
     utter.rate = profile.voiceSpeed ?? 1;
     utter.volume = (profile.voiceVolume ?? 80) / 100;
 
@@ -294,31 +319,55 @@ export default function VoicePage() {
     utter.onend = () => setIsPlaying(false);
     utter.onerror = () => setIsPlaying(false);
 
-    synthRef.current = utter;
     window.speechSynthesis?.speak(utter);
     setIsPlaying(true);
   };
 
   const handleTogglePlay = () => {
-    if (isPlaying) {
-      window.speechSynthesis?.pause();
-      setIsPlaying(false);
+    if (audioElRef.current) {
+      if (isPlaying) {
+        audioElRef.current.pause();
+        setIsPlaying(false);
+      } else {
+        audioElRef.current.play();
+        setIsPlaying(true);
+      }
     } else {
-      window.speechSynthesis?.resume();
-      setIsPlaying(true);
+      if (isPlaying) {
+        window.speechSynthesis?.pause();
+        setIsPlaying(false);
+      } else {
+        window.speechSynthesis?.resume();
+        setIsPlaying(true);
+      }
     }
   };
 
   const handleReplay = () => {
-    if (chatResponseText) speakText(chatResponseText);
+    if (chatResponseText) {
+      playResponseAudio(chatResponseText);
+    }
   };
 
   const handleSpeakAgain = () => {
+    if (audioElRef.current) {
+      audioElRef.current.pause();
+      audioElRef.current = null;
+    }
     window.speechSynthesis?.cancel();
     setIsPlaying(false);
     setChatResponseText("");
     setTranscription("");
+    setEscalationLevel("normal");
     setVoiceState("idle");
+  };
+
+  const triggerToast = (msg: string) => {
+    setToastMessage(msg);
+    setShowToast(true);
+    setTimeout(() => {
+      setShowToast(false);
+    }, 3000);
   };
 
   const formatTimer = (secs: number) => {
@@ -345,7 +394,6 @@ export default function VoicePage() {
               style={{ padding: "4px 8px", borderRadius: "4px", border: "1px solid var(--line)", background: "transparent", fontWeight: "bold" }}
             >
               <option value="hi">हिंदी</option>
-              <option value="mr">मराठी</option>
               <option value="ta">தமிழ்</option>
               <option value="bn">বাংলা</option>
             </select>
@@ -356,7 +404,7 @@ export default function VoicePage() {
             <div style={{ padding: "40px 20px", textAlign: "center" }}>
               <button
                 id="voice-record-btn"
-                onClick={handleStartRecording}
+                onClick={startRecording}
                 className="recording-orb"
                 style={{ cursor: "pointer", border: "none" }}
                 aria-label="Start recording"
@@ -385,7 +433,7 @@ export default function VoicePage() {
               <p>{t.speak_clearly}</p>
               <div className="timer">{formatTimer(timer)} / 00:30</div>
               <div className="action-row" style={{ justifyContent: "center" }}>
-                <button className="danger-action" onClick={handleStopRecording}>⏹ Stop</button>
+                <button className="danger-action" onClick={stopRecording}>⏹ Stop</button>
                 <button className="secondary-action" onClick={handleCancelRecording}>Cancel</button>
               </div>
             </div>
@@ -405,61 +453,45 @@ export default function VoicePage() {
             </div>
           )}
 
-          {/* ── 4. REVIEW TRANSCRIPT ── */}
-          {voiceState === "review" && (
-            <div style={{ padding: "24px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "16px" }}>
-                <span className="state-label" style={{
-                  background: confidence >= 0.85 ? "var(--soft-green)" : "var(--soft-yellow)",
-                  color: confidence >= 0.85 ? "var(--success)" : "var(--warning)",
-                  padding: "4px 10px", borderRadius: "999px", fontSize: "12px", fontWeight: "700"
-                }}>
-                  {confidence >= 0.85 ? "✓ Good quality" : `⚠ ${t.low_conf}`} · {(confidence * 100).toFixed(0)}%
-                </span>
-              </div>
-
-              <h2 style={{ marginBottom: "8px" }}>Review Transcript</h2>
-              <p style={{ color: "var(--muted)", marginBottom: "12px" }}>{t.we_heard}</p>
-
-              <div style={{
-                background: "#f8fafb", border: "1px solid var(--line)",
-                padding: "20px", borderRadius: "12px",
-                fontSize: "18px", fontWeight: "700", lineHeight: "1.5",
-                margin: "0 0 20px 0", textAlign: "left"
-              }}>
-                "{transcription}"
-              </div>
-
-              {confidence < 0.85 && (
-                <div style={{
-                  background: "var(--soft-yellow)", borderLeft: "4px solid var(--warning)",
-                  padding: "12px 16px", borderRadius: "8px", marginBottom: "16px"
-                }}>
-                  <strong style={{ color: "var(--warning)", fontSize: "13px" }}>⚠️ {t.low_conf}</strong>
-                  <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--ink)" }}>
-                    Background noise may have affected accuracy. Verify or record again.
-                  </p>
-                </div>
-              )}
-
-              <div className="action-row" style={{ justifyContent: "center" }}>
-                <button id="voice-send-btn" className="primary-action" onClick={handleConfirmTranscript}>
-                  ✓ {t.send}
-                </button>
-                <button className="secondary-action" onClick={handleStartRecording}>
-                  🔄 {t.record_again}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ── 5. PLAYING RESPONSE ── */}
+          {/* ── 4. PLAYING RESPONSE ── */}
           {voiceState === "playing" && (
             <div style={{ padding: "24px" }}>
               <span className="language-pill" style={{ marginBottom: "16px", display: "inline-block" }}>
-                Web Speech TTS · {LANG_LABEL[language]}
+                Voice Assistant · {LANG_LABEL[language]}
               </span>
-              <h2 style={{ marginBottom: "8px" }}>Spoken Response</h2>
+
+              {/* Transcript box */}
+              <div style={{ background: "#edf3f7", padding: "16px", borderRadius: "10px", margin: "0 0 20px 0", textAlign: "left", border: "1px solid var(--line)" }}>
+                <strong style={{ fontSize: "12px", color: "var(--muted)", textTransform: "uppercase" }}>
+                  {language === "hi" ? "हमने सुना (Transcript):" : language === "ta" ? "நாங்கள் கேட்டது:" : "আমরা শুনেছি:"}
+                </strong>
+                <p style={{ margin: "6px 0 0", fontStyle: "italic", fontSize: "16px", color: "var(--ink)", fontWeight: "600" }}>
+                  "{transcription}"
+                </p>
+              </div>
+
+              {/* Red Urgent Warning Banner */}
+              {escalationLevel === "urgent" && (
+                <div style={{
+                  background: "var(--soft-red)", border: "1px solid var(--danger)",
+                  color: "var(--danger)", padding: "16px", borderRadius: "10px",
+                  margin: "0 0 20px 0", textAlign: "left", display: "flex", alignItems: "flex-start", gap: "12px"
+                }}>
+                  <span style={{ fontSize: "24px" }}>🚨</span>
+                  <div>
+                    <h3 style={{ margin: 0, color: "var(--danger)", fontWeight: "700" }}>
+                      {language === "hi" ? "तत्काल ध्यान दें / Urgent Attention!" : language === "ta" ? "அவசர உதவி தேவை / Urgent Attention!" : "জরুরী চিকিৎসা প্রয়োজন / Urgent Attention!"}
+                    </h3>
+                    <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--ink)", lineHeight: "1.4" }}>
+                      {language === "hi" ? "गंभीर लक्षण पाए गए हैं। कृपया तुरंत किसी डॉक्टर या नजदीकी आपातकालीन केंद्र से संपर्क करें।" :
+                       language === "ta" ? "ஆபத்தான அறிகுறிகள் கண்டறியப்பட்டுள்ளன. தயவுசெய்து உடனடியாக மருத்துவரை அணுகவும்." :
+                       "বিপদের লক্ষণ দেখা গেছে। দয়া করে অবিলম্বে ডাক্তার অথবা নিকটবর্তী হাসপাতালে যান।"}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <h2 style={{ marginBottom: "8px" }}>Response Answer</h2>
               <p style={{ color: "var(--muted)", marginBottom: "20px" }}>{t.response}</p>
 
               {/* Audio Player UI */}
@@ -496,7 +528,7 @@ export default function VoicePage() {
                 </div>
               </section>
 
-              {/* Text fallback */}
+              {/* Text fallback display */}
               {showTextFallback && (
                 <div style={{
                   marginTop: "16px", border: "1px solid var(--line)",
@@ -512,6 +544,31 @@ export default function VoicePage() {
                 </div>
               )}
 
+              {/* Remind me later toggle */}
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "16px", background: "#f8fafb", padding: "12px", borderRadius: "8px", border: "1px solid var(--line)" }}>
+                <input
+                  type="checkbox"
+                  id="remindLater"
+                  checked={remindLater}
+                  onChange={(e) => {
+                    setRemindLater(e.target.checked);
+                    if (e.target.checked) {
+                      triggerToast(
+                        language === "hi" ? "अनुस्मारक सेट कर दिया गया है! (Reminder saved)" :
+                        language === "ta" ? "நினைவூட்டல் அமைக்கப்பட்டது! (Reminder saved)" :
+                        "অনুস্মারক সেট করা হয়েছে! (Reminder saved)"
+                      );
+                    }
+                  }}
+                  style={{ width: "18px", height: "18px", cursor: "pointer" }}
+                />
+                <label htmlFor="remindLater" style={{ fontSize: "13px", fontWeight: "600", cursor: "pointer", color: "var(--ink)" }}>
+                  {language === "hi" ? "मुझे बाद में याद दिलाएं (Remind me later)" :
+                   language === "ta" ? "எனக்கு பின்னர் நினைவூட்டு (Remind me later)" :
+                   "আমাকে পরে মনে করিয়ে দেবেন (Remind me later)"}
+                </label>
+              </div>
+
               <div className="action-row" style={{ justifyContent: "center", marginTop: "24px" }}>
                 <button id="voice-speak-again-btn" className="primary-action" onClick={handleSpeakAgain}>
                   🎤 {t.speak_again}
@@ -524,7 +581,7 @@ export default function VoicePage() {
             </div>
           )}
 
-          {/* ── 6. PERMISSION DENIED ── */}
+          {/* ── 5. PERMISSION DENIED ── */}
           {voiceState === "permission_denied" && (
             <div style={{ padding: "24px" }}>
               <div style={{
@@ -544,7 +601,7 @@ export default function VoicePage() {
             </div>
           )}
 
-          {/* ── 7. UNSUPPORTED BROWSER ── */}
+          {/* ── 6. UNSUPPORTED BROWSER ── */}
           {voiceState === "unsupported" && (
             <div style={{ padding: "24px" }}>
               <div style={{
@@ -568,19 +625,19 @@ export default function VoicePage() {
           <h2>Voice Pipeline</h2>
           <div className="priority-list">
             <span>
-              <strong>STT:</strong> Browser Web Speech API (Chrome/Edge native, free)
+              <strong>STT:</strong> Sarvam AI saaras:v3 (Fallback: Whisper tiny / Gemini Flash)
             </span>
             <span>
-              <strong>Languages:</strong> Hindi · Marathi · Tamil · Bengali
+              <strong>Languages:</strong> Hindi · Tamil · Bengali
             </span>
             <span>
-              <strong>TTS:</strong> Web Speech Synthesis (browser built-in, instant)
+              <strong>RAG:</strong> Haystack 2.x BM25 FAQ Pipeline
             </span>
             <span>
-              <strong>Backend:</strong> Gemini 1.5 Flash via FastAPI
+              <strong>TTS:</strong> Sarvam AI bulbul:v3 Speech Synthesizer
             </span>
             <span>
-              <strong>Safety:</strong> Red-flag escalation before TTS plays
+              <strong>Safety:</strong> Red-flag escalation checking
             </span>
           </div>
 
@@ -592,11 +649,10 @@ export default function VoicePage() {
             <p style={{ fontSize: "13px", margin: "6px 0 0", color: "var(--ink)" }}>
               {voiceState === "idle" && "Ready — tap the orb to speak"}
               {voiceState === "recording" && "🔴 Recording your voice..."}
-              {voiceState === "processing" && "⏳ Processing with Gemini..."}
-              {voiceState === "review" && "📋 Review transcript before sending"}
+              {voiceState === "processing" && "⏳ Processing with SwasthyaMitra Agents..."}
               {voiceState === "playing" && "🔊 Speaking response aloud"}
               {voiceState === "permission_denied" && "❌ Microphone access blocked"}
-              {voiceState === "unsupported" && "⚠️ Browser does not support Web Speech"}
+              {voiceState === "unsupported" && "⚠️ Browser does not support Web Audio API"}
             </p>
           </div>
 
@@ -613,9 +669,36 @@ export default function VoicePage() {
         </aside>
       </div>
 
+      {/* Toast Notification */}
+      {showToast && (
+        <div style={{
+          position: "fixed",
+          bottom: "24px",
+          right: "24px",
+          background: "var(--primary)",
+          color: "#fff",
+          padding: "12px 24px",
+          borderRadius: "8px",
+          boxShadow: "0 4px 16px rgba(31,122,77,0.3)",
+          zIndex: 2000,
+          fontWeight: "bold",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          animation: "slideIn 0.3s ease-out"
+        }}>
+          <span>✓</span>
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* Spin keyframe for processing loader */}
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes slideIn {
+          from { transform: translateY(100px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
       `}</style>
     </section>
   );

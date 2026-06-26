@@ -1,31 +1,35 @@
-from sqlalchemy import Column, String, DateTime, ForeignKey, Boolean, Text
-from sqlalchemy.orm import relationship
-from datetime import datetime
 import uuid
-from app.database.connection import Base
+from datetime import datetime
+from app.database.connection import Base, MockColumn
 
 class Conversation(Base):
-    __tablename__ = "conversations"
+    id = MockColumn("id")
+    created_at = MockColumn("created_at")
+    language = MockColumn("language")
+    age_group = MockColumn("age_group")
+    region = MockColumn("region")
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    created_at = Column(DateTime, default=datetime.utcnow)
-    language = Column(String(5), nullable=False)
-    age_group = Column(String(10), default="adult")
-    region = Column(String(15), default="semiUrban")
-
-    # Relationship to messages
-    messages = relationship("Message", back_populates="conversation", cascade="all, delete-orphan")
+    def __init__(self, id=None, language=None, age_group="adult", region="semiUrban"):
+        self.id = id or str(uuid.uuid4())
+        self.created_at = datetime.utcnow()
+        self.language = language
+        self.age_group = age_group
+        self.region = region
 
 class Message(Base):
-    __tablename__ = "messages"
+    id = MockColumn("id")
+    conversation_id = MockColumn("conversation_id")
+    role = MockColumn("role")
+    content = MockColumn("content")
+    timestamp = MockColumn("timestamp")
+    feedback = MockColumn("feedback")
+    escalation_recommended = MockColumn("escalation_recommended")
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    conversation_id = Column(String(36), ForeignKey("conversations.id"), nullable=False)
-    role = Column(String(10), nullable=False)  # "user" or "assistant"
-    content = Column(Text, nullable=False)
-    timestamp = Column(DateTime, default=datetime.utcnow)
-    feedback = Column(String(10), nullable=True)  # "up", "down", or None
-    escalation_recommended = Column(Boolean, default=False)
-
-    # Back-relationship
-    conversation = relationship("Conversation", back_populates="messages")
+    def __init__(self, id=None, conversation_id=None, role=None, content=None, escalation_recommended=False):
+        self.id = id or str(uuid.uuid4())
+        self.conversation_id = conversation_id
+        self.role = role
+        self.content = content
+        self.timestamp = datetime.utcnow()
+        self.feedback = None
+        self.escalation_recommended = escalation_recommended

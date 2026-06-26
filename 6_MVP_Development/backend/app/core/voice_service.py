@@ -69,7 +69,7 @@ def synthesize_speech(text: str, language: str, gender: str = "female") -> bytes
     Exposes Redis caching to minimize external API costs.
     """
     cache_key = f"tts:{language}:{gender}:{text[:60]}" # cache index based on text preview
-    
+
     # 1. Try fetching from Redis cache
     if redis_client:
         try:
@@ -89,24 +89,33 @@ def synthesize_speech(text: str, language: str, gender: str = "female") -> bytes
                 "api-subscription-key": settings.SARVAM_API_KEY,
                 "Content-Type": "application/json"
             }
-            speaker = "meera"
-            if language == "ta":
-                speaker = "latha"
-            elif language == "bn":
-                speaker = "gopa"
+
+            # Map valid speakers for Bulbul:v3
+            speaker_map = {
+                "hi": {"female": "shruti", "male": "shubh"},
+                "ta": {"female": "kavitha", "male": "gokul"},
+                "bn": {"female": "rupali", "male": "kabir"},
+                "mr": {"female": "shruti", "male": "shubh"},
+            }
+            lang_speakers = speaker_map.get(language, speaker_map["hi"])
+            speaker = lang_speakers.get(gender, lang_speakers["female"])
 
             payload = {
                 "text": text,
+                "target_language_code": f"{language}-IN",
                 "speaker": speaker,
                 "model": "bulbul:v3",
-                "speech_sample_rate": 16000,
+                "sample_rate": 16000,
                 "enable_preprocessing": True
             }
             res = requests.post(url, json=payload, headers=headers, timeout=10)
             if res.status_code == 200:
-                wav_bytes = res.content
-        except Exception:
-            pass
+                data = res.json()
+                if "audios" in data and len(data["audios"]) > 0:
+                    import base64
+                    wav_bytes = base64.b64decode(data["audios"][0])
+        except Exception as e:
+            print(f"[voice_service] Sarvam TTS call failed: {e}")
 
     # 3. Fallback to Silent WAV
     if not wav_bytes:

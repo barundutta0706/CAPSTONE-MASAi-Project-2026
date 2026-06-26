@@ -71,9 +71,152 @@ Our team leverages specialized engineering capabilities to accelerate delivery:
 | **Emergency Escalation** | 10 | 3 | 100% | 0.5 | **60.0** | Must |
 | **Hospital Finder** | 6 | 2 | 80% | 0.8 | **12.0** | Should |
 
+### 7. User Research: JTBD Interviews (Experimental Task)
+
+To ground our product features in real-world patient behaviors and systemic vulnerabilities, we conducted 4 user interviews following the Jobs To Be Done (JTBD) framework. Below are the details for each interview, including Google Drive video links, transcripts, raw notes, exact quotes, and product feature mappings:
+
+#### 🎥 Interview 1: Nitin (Hindi / English Language Friction)
+* **Google Drive Link**: [Google Drive Video Recording](https://drive.google.com/file/d/1m69mlT6ngeiMJ4i8_I7SSw-_QOxz-rn9/view?usp=sharing)
+* **User Profile**: Nitin, local jobholder, represents a lower-middle-income demographic with low digital literacy.
+* **Core Medical Event**: Mother diagnosed with cancer.
+* **Raw Notes**:
+  - Village clinics lacked specialized capabilities, so they had to seek care in public hospitals due to private care being prohibitively expensive, requiring high-interest loans (*byaaj*).
+  - Faced wait times of 2–3 hours in lines at the public hospital while his mother's health visibly deteriorated.
+  - Doctors predominantly communicated in English or English-dominated jargon.
+  - Prescriptions written in English were completely illegible to the family.
+  - Follow-up care has zero remote or digital channels; they must physically travel back to the hospital, stand in line, get a new parchi (receipt), and wait to see the doctor again just to ask a quick question.
+  - Nitin does not know how to search for symptoms or basic colds/coughs on the internet.
+* **Exact Quotes (Hindi & Translated)**:
+  - *"Mera mom ko jo hai na cancer tha. Aur humein samajh nahi aa raha tha ki hum kise dikhayein... koi kehta hai sarkari mein le jao, koi kehta hai private mein le jao. Toh hum bahut pareshan the."* (My mom had cancer. And we didn't understand whom to show... someone says take her to government, someone says take her to private. So we were very troubled.)
+  - *"Wahan hospital mein bahut lambi line lagi hui thi... do-teen ghante lag gaye aur mom ki tabiyat kharab hoti ja rahi thi."* (There was a very long line in the hospital... it took two-three hours and mom's health was getting worse.)
+  - *"Kuch hi doctor aise hote hain jo Hindi mein baat kar lete hain, kuch aise saare hain jo English-venglish mein baat karte hain, sahi se baat nahi kar paate jo normal Hindi aane wale hain jo humari bhasha samajh sakein."* (Only a few doctors are such who speak in Hindi, there are some who speak in English, they aren't able to talk properly with normal Hindi speakers who can understand our language.)
+  - *"Nahi madam, kabhi unhone English mein likha tha toh humein samajh nahi..."* (No madam, sometimes they wrote in English so we didn't understand...)
+* **Insights & Feature Mapping**:
+  - **Prescription Illegibility**: Scan and translate handwritten English prescriptions to localized audio/text schedules.
+  - **Follow-up Friction**: Remote voice-based IVR or WhatsApp audio bot queries.
+  - **Zero Search Literacy**: Conversational, zero-type voice-first AI assistant.
+  - **Financial Panic & Hospital Choice**: Community health directory showing wait times, pricing, and certified language support.
+
+#### 🎥 Interview 2: Krishna (Hindi / Angika Dialect Friction)
+* **Google Drive Link**: [Google Drive Video Recording](https://drive.google.com/file/d/1cUvkzNuDhS0DgHTmTmWsoby3iP9JzdHu/view?usp=sharing)
+* **User Profile**: Krishna, teacher in rural Bihar, communicates in Hindi and Angika (local dialect); no English fluency.
+* **Core Medical Event**: Mother's physical ailments requiring a clinic visit one month ago.
+* **Raw Notes**:
+  - Relies entirely on a single general doctor in the village for all medical needs.
+  - Speaks a mix of Hindi and Angika; regional dialect variations (Bhojpuri, Maithili, Angika) cause mutual unintelligibility even within Bihar.
+  - During the holy Shravan month, a famous regional mela attracts millions of visitors (including Nepal, Bhutan), triggering major linguistic barriers at local clinics.
+  - Elderly patients are completely dependent on a "young helper" to translate. Doctors only get a rough understanding (*mota-moti*) of symptoms.
+  - Written prescriptions are illegible scribbles (*gool-gool ghumata*). Rely 100% on a doctor-linked pharmacist to read and verbally explain directions.
+* **Exact Quotes**:
+  - *"Hindi also doesn't come very well to me, so we teach using a mix of Hindi and Angika."*
+  - *"The elderly find it completely impossible to understand, so we usually take a young person along to the health center to help translate."*
+  - *"The doctor just scribbles something illegible... we just rely on the pharmacist to explain everything."*
+* **Insights & Feature Mapping**:
+  - **Dialect Barriers (Angika, etc.)**: Build a translation subsystem that supports localized dialects (not just official languages) to generate clinical notes for the doctor.
+  - **Elder Dependency**: Spoken/visual AI symptom checkers for independent navigation.
+  - **Approximated Diagnoses**: A touch-based visual body map with localized audio tags to point to pain locations.
+  - **Opaque Prescriptions**: OCR prescription analyzer with spoken audio playback in regional dialects.
+
+#### 🎥 Interview 3: Middle-aged Woman (Inter-State Regional Translation Barrier)
+* **Google Drive Link**: [Google Drive Video Recording](https://drive.google.com/file/d/1eO_1qCouWPCcH2Tmm6MtssE-1ltqvuE4/view?usp=sharing)
+* **User Profile**: A middle-aged woman living a socially conventional life; understands basic broken English but cannot speak it; uses Google Voice Search in Hindi.
+* **Core Medical Event**: Menstrual and uterine complications while traveling in Andhra Pradesh.
+* **Raw Notes**:
+  - Experienced reproductive health issues while staying in Andhra Pradesh (where Telugu and English are primary).
+  - Her inability to speak Telugu or fluent English prevented her from articulating symptoms, resulting in incorrect/sub-optimal treatment.
+  - Routinely uses Google Voice Search to search for things in Hindi, completely bypassing typing. Has zero awareness of advanced AI tools like ChatGPT.
+* **Exact Quotes**:
+  - *"I understand broken English, but I don't speak it very well. But yes, difficulties definitely arise without knowing English."*
+  - *"I had some issues regarding menstruation and the uterus... but even then, I couldn't get the right treatment because of not knowing English."*
+* **Insights & Feature Mapping**:
+  - **Inter-State Linguistic Barriers**: Cross-language patient-doctor voice relay (Hindi <-> Telugu/English).
+  - **Sensitive Symptoms & Diagnostic Errors**: Gynecology-focused anatomical visual symptom selector to select pain metrics through graphics.
+  - **Voice-First Reliance**: Voice-driven conversational intake flow with zero text typing.
+  - **AI Familiarity Gap**: Standard search bar wrapper layout hiding the complex agentic backend.
+
+#### 🎥 Interview 4: Caregiver (Bihar-to-Delhi Migration & Extreme Logistics)
+* **Google Drive Link**: [Google Drive Video Recording](https://drive.google.com/file/d/14uhn47p1HC-sMbrWPFE0xNh-OQXNiyNs/view?usp=sharing)
+* **User Profile**: Caregiver who migrated from Bhagalpur, Bihar to Delhi; uses voice search but finds standard search engine results circular and confusing.
+* **Core Medical Event**: Husband suffered a heart attack, requiring 3 years of specialized public cardiac care in Delhi.
+* **Raw Notes**:
+  - Standard keyword searches cause anxiety and circular loops of conflicting web links.
+  - Standard public hospital visits are extreme 24-hour logistical struggles (took auto-rickshaw at night to queue starting at 2:00 AM, token issued at 10:00 AM, consultations at 2:00 PM). She queued as a proxy while her husband rested.
+  - Faced active exclusion/queue manipulation from local patients who spoke the regional language, pushing her out of line because she was an outsider.
+  - Language mismatch: Specialists spoke Punjabi/English, whereas she and her husband only spoke Hindi, creating a 3-year communication deficit.
+* **Exact Quotes**:
+  - *"Whenever I went to join the queue, I would reach there at 2:00 AM... by then, people who spoke the local language would often push us ahead or behind in the line."*
+  - *"Most of the doctors there understood Punjabi or English better. We used to explain our problems in our native language, Hindi."*
+  - *"It easily took us 24 hours for a single visit—starting from the previous night until we finally left the hospital around 5:00 PM or 8:00 PM the next day."*
+* **Insights & Feature Mapping**:
+  - **Search Fatigue**: Conversational GenAI medical fact-distiller returning definitive plain-language answers in Hindi.
+  - **24-Hour Queue Bottleneck**: Geofenced remote token booking system (IVR or WhatsApp voice bot check-in).
+  - **Queue Discrimination & Local Bias**: Digital queue pass that loudly broadcasts turn and patient rights in Punjabi/Hindi.
+  - **Doctor Language Barrier**: Hindi-to-Clinical English/Punjabi medical summary generator to compile dictated symptoms into structured clinical points.
+
 ---
 
+
+### 8. Systemic & Emotional Barriers: Avoidance Analysis (Phase 2 Experimental Task)
+
+To understand patient exclusion, we mapped the core emotional drivers behind healthcare avoidance and identified matching delivery/onboarding solutions:
+
+#### 1. The Emotional Drivers Behind Avoiding Healthcare
+*   **Trust Issues (Fear of Exploitation/Judgment)**: *"If I go there, they will look down on me, use words I don't know, or take advantage of my desperation."* Patients outside the formal system view clinics as hostile machines and fear lack of empathy.
+*   **Low Perceived Value (The "Nothing Changes" Mindset)**: *"Every time someone I know went to a clinic, they came back just as sick, but with less money. Why bother?"* Travel duration and wage loss make the checkup feel pointless if outcome is not life-changing.
+*   **Usage Fatigue (Surrender to the Routine)**: *"I am too tired of fighting the system, filling out forms, or standing in lines just to be turned away."* Exhaustion leads to patient passivity and giving up on advocacy.
+*   **Price Discomfort (Choice Between Food & Medicine)**: *"If I buy this medicine, my children will not eat tonight. Being sick is free; getting help is a luxury that will ruin us."* Fear of financial ruin forces patience over clinical consult.
+*   **Complexity or Confusion (The Foreign World)**: *"The signs are in a language I don't speak, the paperwork makes no sense, and I feel foolish just trying to walk through the door."* Language barriers trigger shame, driving patients back to unsafe home remedies.
+
+#### 2. Overcoming the Barriers: Mapping Solutions to Objections
+*   **Feature/Delivery Change $\rightarrow$ Fixes Low Perceived Value & Usage Fatigue**: Bringing care directly into community hubs via mobile vans or chat widgets, minimizing travel overhead.
+*   **Onboarding/First Contact Improvement $\rightarrow$ Fixes Complexity/Confusion**: Having local community guides at hospital gates to speak native dialects, replacing complex paperwork with verbal intakes.
+*   **Education / Continuous Support $\rightarrow$ Fixes Trust Issues**: Providing free, zero-cost health workshops and checks to establish safety before asking for fee-for-service.
+*   **Pricing and Packaging $\rightarrow$ Fixes Price Discomfort**: Using transparent sliding-scale fees, community pool insurance, or free basic triaging.
+*   **Habit-Building Mechanisms $\rightarrow$ Fixes Usage Fatigue**: Scheduling regular mini-checks alongside weekly local markets to integrate checkups into life habits.
+
+
+### 9. B2B Customer Support Journey Audits (Experimental Tasks)
+
+We conducted customer support audits for B2B SaaS (Senthil) and Distribution/Finance Services (Anieda) platforms to understand communication drop-offs and triage workflows:
+
+#### 📊 B2B Audit Case A: Senthil (B2B SaaS Platform)
+*   **Customer Support Journey**:
+    1.  *Discovery*: User encounters a bug (e.g., export spinner, missing OTP) and seeks widget/FAQ support.
+    2.  *Intake*: User submits request via email/chat widget.
+    3.  *Triage & Queue*: Tickets sorted in shared email inbox by available agents.
+    4.  *Back-and-Forth*: Support requests screenshots or console logs, triggering drop-off.
+    5.  *Escalation/Resolution*: Easy resets resolved; technical bugs escalated to Slack queue.
+    6.  *Closure*: Ticket closed, automated survey sent.
+*   **Most Frequent Issues**: Account access/reset delays, billing duplicate charges, CSV report export failure, and confusing user management UIs.
+*   **Friction & Drop-Off Points**:
+    *   *The Black Hole*: No response within the first hour of ticket submission.
+    *   *The Explanation Loop*: Agents asking patients/customers for complex technical logs.
+    *   *The Hand-off*: Issues stuck in the engineering Slack queue without user updates.
+*   **Performance Metrics**: Best case (Known issue): 14 minutes. Worst case (Code fix/gateway): 42 hours.
+*   **Strategic Improvements**: Separate queues into Tier 1 (billing/resets) and Tier 2 (technical), show contextual help on blank screen states, and send proactive updates every 4 hours.
+
+#### 📊 B2B Audit Case B: Anieda (Distribution & Finance Services)
+*   **Customer Support Journey**:
+    1.  *Discovery*: Customers encounter invoice discrepancies, delayed distributor payments, or credit line blocks.
+    2.  *Intake*: Queries arrive through phone calls, WhatsApp, email, or relationship managers.
+    3.  *Triage & Queue*: Support tickets classified into Finance, Distribution Operations, Credit, or Tech.
+    4.  *Investigation*: Teams check ledgers, payment logs, and invoices; ask for physical proofs.
+    5.  *Escalation/Resolution*: Resolved by support or escalated to banking/payment partners.
+    6.  *Closure*: Confirmation sent, ticket resolved.
+*   **Most Frequent Issues**: Missing/delayed distributor payments, invoice ledger mismatches, credit line blocks, and loan statement download issues.
+*   **Friction & Drop-Off Points**: Long waits for banking reconciliation, finance terminology confusion, and multiple department hand-offs.
+*   **Performance Metrics**: Best case: 20 minutes (statement requests). Worst case: 72 hours (bank reconciliation).
+*   **Strategic Improvements**: Automate ticket categorization, build a self-service partner portal for real-time finance tracking, and issue proactive progress notifications.
+
+#### 🔄 Mapping to SwasthyaMitra Support Architecture
+These B2B support audits directly shaped the SwasthyaMitra queue and triage design:
+*   We replaced the "Black Hole" by implementing a **Digital Queue Pass** with real-time status.
+*   We resolved the "Explanation Loop" by utilizing a **Conversational Language AI** that explains issues in plain dialects rather than technical jargon.
+*   We bypass the "Hand-off" drop-offs by providing an **Audio Loudspeaker** feature that speaks turn notifications and patient rights.
+
+
 ## Phase 3: Product Execution & Project Management
+
 
 ### 1. Methodology: Dual-Track Agile / Continuous Discovery + Scrum
 - **Discovery Track**: Continuous user validation, customer support audits, and prototype testing to de-risk usability and value.
@@ -86,10 +229,28 @@ Our team leverages specialized engineering capabilities to accelerate delivery:
 - **Weeks 11–13**: User acceptance testing (UAT), latency checks, compliance audits, GTM channel tests.
 - **Weeks 14–16**: Presentation preparation, Loom demo recording, final case study compilation.
 
-### 3. Jira Sprint Board Screenshot
-Below is the screenshot of our Atlassian Jira Agile Board tracking the MVP sprint:
 
-![Jira Board Mockup](file:///C:/Users/dutta/.gemini/antigravity-ide/brain/ce8936fc-3cc2-4108-8ae3-14149cb14d97/jira_board_screenshot_1781010317116.png)
+### 3. Jira Sprint Board & Backlog Details
+To implement these user-research features, we established a structured sprint backlog in Atlassian Jira. Below are the 8 key Agile tracking dashboards and reports from our sprint dashboard:
+
+1.  **Backlog Grooming and User Story Estimation (Sprint Planning)**: Detailed story points assigned to OCR Scanner (8 SP) and Queue Token Booking (5 SP).
+2.  **Sprint Board (Active View)**: Column-by-column progress showing To-Do, In-Progress, Review, and Done.
+3.  **User Workload Allocation**: Balanced task distribution across Divya, Barun, Senthil, and Shreyash.
+4.  **Release Tracker (MVP Scope Progress)**: Completed features ready for production deployment.
+5.  **Sprint Velocity Chart**: Demonstration of team consistency in story point completion.
+6.  **Sprint Burn-Down Chart**: Tracking remaining work against the 2-week sprint target.
+7.  **Cumulative Flow Diagram (CFD)**: Flow bottleneck identification in the code-review stage.
+8.  **Epic Breakdown (OmniHealth CareConnect)**: Progress breakdown showing epics completed.
+
+*Jira Agile Tracking Screenshots:*
+*   **Agile Sprint Backlog**: [Jira Sprint Backlog](file:///C:/Users/dutta/OneDrive/Desktop/Capstone Project BITSoM/Jira Dashboard snips 2026-06-10 at 5.50.09 PM/WhatsApp Image 2026-06-10 at 11.39.17 AM.jpeg)
+*   **Sprint Board Progress**: [Jira Active Sprint Board](file:///C:/Users/dutta/OneDrive/Desktop/Capstone Project BITSoM/Jira Dashboard snips 2026-06-10 at 5.50.09 PM/WhatsApp Image 2026-06-10 at 11.39.37 AM.jpeg)
+*   **Workload Allocation**: [Jira Workload Analysis](file:///C:/Users/dutta/OneDrive/Desktop/Capstone Project BITSoM/Jira Dashboard snips 2026-06-10 at 5.50.09 PM/WhatsApp Image 2026-06-10 at 11.40.31 AM.jpeg)
+*   **Scope Tracker**: [Jira MVP Release Board](file:///C:/Users/dutta/OneDrive/Desktop/Capstone Project BITSoM/Jira Dashboard snips 2026-06-10 at 5.50.09 PM/WhatsApp Image 2026-06-10 at 11.40.57 AM.jpeg)
+*   **Sprint Velocity Report**: [Jira Velocity Chart](file:///C:/Users/dutta/OneDrive/Desktop/Capstone Project BITSoM/Jira Dashboard snips 2026-06-10 at 5.50.09 PM/WhatsApp Image 2026-06-10 at 11.41.18 AM.jpeg)
+*   **Sprint Burn-Down Analysis**: [Jira Burn-Down Chart](file:///C:/Users/dutta/OneDrive/Desktop/Capstone Project BITSoM/Jira Dashboard snips 2026-06-10 at 5.50.09 PM/WhatsApp Image 2026-06-10 at 12.10.31 PM.jpeg)
+*   **Cumulative Flow Analysis**: [Jira CFD](file:///C:/Users/dutta/OneDrive/Desktop/Capstone Project BITSoM/Jira Dashboard snips 2026-06-10 at 5.50.09 PM/WhatsApp Image 2026-06-10 at 12.11.00 PM.jpeg)
+*   **Epic Roadmap Breakdown**: [Jira Epics Breakdown](file:///C:/Users/dutta/OneDrive/Desktop/Capstone Project BITSoM/Jira Dashboard snips 2026-06-10 at 5.50.09 PM/WhatsApp Image 2026-06-10 at 12.11.23 PM.jpeg)
 
 ### 4. Ethical Considerations & AI Guardrails
 - **Distributive Justice**: Expanding language options tier-by-tier; fallback to live interpreters for unsupported dialects.

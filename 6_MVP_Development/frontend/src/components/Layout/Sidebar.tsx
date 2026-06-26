@@ -10,7 +10,8 @@ export default function Sidebar() {
     { path: "/voice", label: "Voice" },
     { path: "/settings", label: "Settings" },
     { path: "/emergency", label: "Emergency" },
-    { path: "/history", label: "History" }
+    { path: "/history", label: "History" },
+    { path: "/flow", label: "System Flow" }
   ];
 
   return (

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwasthyaMitra AI - Voice Health Assistant</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Outfit) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+    }
+    .pulsing-red {
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      animation: pulse-red 1.5s infinite cubic-bezier(0.66, 0, 0, 1);
+    }
+    @keyframes pulse-red {
+      to {
+        box-shadow: 0 0 0 20px rgba(239, 68, 68, 0);
+      }
+    }
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-teal-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-teal-500/20">
+          <i data-lucide="activity" class="h-6 w-6"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-teal-400 to-emerald-300 bg-clip-text text-transparent">SwasthyaMitra AI</h1>
+          <p class="text-xs text-slate-500 font-medium">Multilingual Voice Health Assistant</p>
+        </div>
+      </div>
+
+      <!-- Language Selector -->
+      <div class="flex items-center gap-2">
+        <label for="languageSelect" class="text-xs text-slate-400 font-medium hidden sm:block">Language / भाषा:</label>
+        <select id="languageSelect" class="bg-slate-900 border border-slate-800 text-slate-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all cursor-pointer">
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="bn">বাংলা (Bengali)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-8 flex flex-col justify-center items-center gap-8">
+
+    <!-- Hero / Welcome Banner -->
+    <div class="text-center max-w-md">
+      <h2 class="text-3xl font-extrabold text-slate-100 tracking-tight leading-tight">
+        बोलकर अपनी सेहत का सवाल पूछें
+      </h2>
+      <p class="text-slate-400 mt-2 text-sm">
+        अपनी भाषा में पूछें। हमारी AI आपकी आवाज को समझेगी और तुरंत सरल मार्गदर्शन प्रदान करेगी।
+      </p>
+    </div>
+
+    <!-- Central Recording Panel -->
+    <div class="w-full glass-panel rounded-3xl p-8 flex flex-col items-center gap-6 shadow-2xl relative overflow-hidden">
+      <!-- Decorative background blur -->
+      <div class="absolute -top-12 -left-12 w-24 h-24 bg-teal-500/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -right-12 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+      <!-- State Text Indicator -->
+      <div class="text-center z-10">
+        <span id="recordingStatus" class="text-xs font-semibold uppercase tracking-wider text-slate-500">READY TO RECORD</span>
+        <h3 id="recordingMessage" class="text-lg font-medium text-slate-300 mt-1">टैप करें और बोलना शुरू करें</h3>
+      </div>
+
+      <!-- Pulse visualizer rings during recording -->
+      <div class="relative flex items-center justify-center h-40 w-40 z-10">
+        <button id="recordButton" class="h-28 w-28 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-slate-950 flex items-center justify-center shadow-2xl transition-all duration-300 ease-out active:scale-95 focus:outline-none">
+          <i id="recordIcon" data-lucide="mic" class="h-12 w-12 transition-transform"></i>
+        </button>
+      </div>
+
+      <!-- Recording timer (hidden by default) -->
+      <div id="recordingTimer" class="text-sm font-semibold font-mono text-teal-400 hidden">00:00</div>
+
+      <!-- Disclaimer info line -->
+      <p class="text-slate-500 text-center text-[11px] leading-relaxed max-w-sm">
+        यह ऐप केवल एक डेमो है और डॉक्टर के परामर्श का विकल्प नहीं है। आपातकालीन स्थिति में तुरंत एम्बुलेंस को कॉल करें।
+      </p>
+    </div>
+
+    <!-- Alert / Urgent Banner (Hidden by default) -->
+    <div id="urgentBanner" class="w-full bg-red-950/40 border border-red-800/40 text-red-200 rounded-2xl p-5 flex items-start gap-4 shadow-lg hidden animate-pulse">
+      <div class="h-10 w-10 rounded-lg bg-red-900/50 flex items-center justify-center text-red-400 shrink-0">
+        <i data-lucide="alert-triangle" class="h-6 w-6"></i>
+      </div>
+      <div>
+        <h4 class="font-bold text-red-300 text-base">तत्काल ध्यान दें / Urgent Attention!</h4>
+        <p id="urgentMsg" class="text-sm text-red-400 mt-1 leading-relaxed">
+          गंभीर लक्षण पाए गए हैं। कृपया तुरंत किसी डॉक्टर या नजदीकी आपातकालीन केंद्र (Emergency Room) से संपर्क करें।
+        </p>
+      </div>
+    </div>
+
+    <!-- Output Section (Hidden by default) -->
+    <div id="resultSection" class="w-full flex flex-col gap-5 hidden">
+
+      <!-- Speech Transcript Card -->
+      <div class="w-full glass-panel rounded-2xl p-6 shadow-md">
+        <div class="flex items-center gap-2 text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
+          <i data-lucide="align-left" class="h-4 w-4 text-teal-400"></i>
+          <span>हमने सुना (Transcript)</span>
+        </div>
+        <p id="transcriptText" class="text-slate-200 text-base leading-relaxed italic">
+          ...
+        </p>
+      </div>
+
+      <!-- AI guidance advice Card -->
+      <div class="w-full bg-slate-900/60 border border-teal-500/20 rounded-2xl p-6 shadow-md relative overflow-hidden">
+        <div class="absolute top-0 right-0 h-1 bg-gradient-to-r from-teal-500 to-emerald-400 w-full"></div>
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2 text-teal-400 text-xs font-semibold uppercase tracking-wider">
+            <i data-lucide="sparkles" class="h-4 w-4"></i>
+            <span>SwasthyaMitra मार्गदर्शन (Guidance)</span>
+          </div>
+          <span class="text-[10px] bg-teal-950 text-teal-400 font-bold px-2 py-0.5 rounded-full border border-teal-800/50">Verified RAG</span>
+        </div>
+        <p id="guidanceAnswer" class="text-slate-100 text-base leading-relaxed">
+          ...
+        </p>
+
+        <!-- Action Options -->
+        <div class="border-t border-slate-800/60 mt-5 pt-4 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="remindLater" class="w-4 h-4 text-teal-600 bg-slate-900 border-slate-700 rounded focus:ring-teal-500 focus:ring-offset-slate-950 focus:ring-2 cursor-pointer">
+            <label for="remindLater" class="text-xs text-slate-400 font-medium cursor-pointer hover:text-slate-300">मुझे बाद में याद दिलाएं (Remind me later)</label>
+          </div>
+          <button onclick="window.print()" class="text-slate-400 hover:text-slate-200 text-xs flex items-center gap-1">
+            <i data-lucide="printer" class="h-3.5 w-3.5"></i>
+            <span>Print</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-600 bg-slate-950">
+    <div class="max-w-4xl mx-auto px-4">
+      <p>© 2026 SwasthyaMitra AI. Built for Capstone Project demo purposes.</p>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-teal-500 text-slate-950 px-5 py-3 rounded-xl shadow-xl font-semibold text-sm flex items-center gap-2 translate-y-24 opacity-0 transition-all duration-300 ease-out z-50">
+    <i data-lucide="check-circle" class="h-5 w-5"></i>
+    <span id="toastMessage">Reminder set!</span>
+  </div>
+
+  <!-- Audio Rec JavaScript -->
+  <script>
+    // Initialize icons
+    lucide.createIcons();
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    const recordBtn = document.getElementById('recordButton');
+    const recordIcon = document.getElementById('recordIcon');
+    const recordingStatus = document.getElementById('recordingStatus');
+    const recordingMsg = document.getElementById('recordingMessage');
+    const recordingTimer = document.getElementById('recordingTimer');
+    const languageSelect = document.getElementById('languageSelect');
+
+    const resultSection = document.getElementById('resultSection');
+    const transcriptText = document.getElementById('transcriptText');
+    const guidanceAnswer = document.getElementById('guidanceAnswer');
+    const urgentBanner = document.getElementById('urgentBanner');
+    const remindLaterCheckbox = document.getElementById('remindLater');
+
+    // UI Translation Strings
+    const uiStrings = {
+      hi: {
+        ready: "READY TO RECORD",
+        press: "टैप करें और बोलना शुरू करें",
+        rec: "रिकॉर्डिंग चालू है...",
+        stop: "रुकें और भेजें",
+        toast: "अनुस्मारक सेट कर दिया गया है! (Reminder saved)",
+        processing: "AI समझ रहा है, कृपया प्रतीक्षा करें..."
+      },
+      mr: {
+        ready: "READY TO RECORD",
+        press: "टॅप करा आणि बोलणे सुरू करा",
+        rec: "रेकॉर्डिंग चालू आहे...",
+        stop: "थांबवा आणि पाठवा",
+        toast: "स्मरणपत्र सेट केले आहे! (Reminder saved)",
+        processing: "AI समजत आहे, कृपया प्रतीक्षा करा..."
+      },
+      ta: {
+        ready: "READY TO RECORD",
+        press: "தட்டவும் மற்றும் பேசவும்",
+        rec: "பதிவு செய்யப்படுகிறது...",
+        stop: "நிறுத்தி அனுப்பவும்",
+        toast: "நினைவூட்டல் அமைக்கப்பட்டது! (Reminder saved)",
+        processing: "AI செயலாக்குகிறது, தயவுசெய்து காத்திருக்கவும்..."
+      },
+      bn: {
+        ready: "READY TO RECORD",
+        press: "ট্যাপ করুন এবং বলতে শুরু করুন",
+        rec: "রেকর্ডিং হচ্ছে...",
+        stop: "থামুন এবং পাঠান",
+        toast: "অনুস্মারক সেট করা হয়েছে! (Reminder saved)",
+        processing: "AI প্রক্রিয়াকরণ করছে, দয়া করে অপেক্ষা করুন..."
+      }
+    };
+
+    // Update UI on language change
+    languageSelect.addEventListener('change', () => {
+      const lang = languageSelect.value;
+      if (!isRecording) {
+        recordingStatus.textContent = uiStrings[lang].ready;
+        recordingMsg.textContent = uiStrings[lang].press;
+      }
+    });
+
+    // Record button handler
+    recordBtn.addEventListener('click', async () => {
+      if (!isRecording) {
+        await startRecording();
+      } else {
+        stopRecording();
+      }
+    });
+
+    async function startRecording() {
+      audioChunks = [];
+      const lang = languageSelect.value;
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = event => {
+          audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          // Convert chunks to a single blob
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          await uploadAudio(audioBlob);
+
+          // Stop all audio track streams to release microphone
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        // Start recording
+        mediaRecorder.start();
+        isRecording = true;
+
+        // Update UI state
+        recordBtn.classList.add('pulsing-red', 'bg-red-500');
+        recordBtn.classList.remove('bg-gradient-to-tr', 'from-teal-500', 'to-emerald-400');
+        recordIcon.setAttribute('data-lucide', 'square');
+        lucide.createIcons();
+
+        recordingStatus.textContent = "RECORDING";
+        recordingStatus.classList.remove('text-slate-500');
+        recordingStatus.classList.add('text-red-500');
+        recordingMsg.textContent = uiStrings[lang].stop;
+
+        // Start timer
+        secondsElapsed = 0;
+        recordingTimer.classList.remove('hidden');
+        recordingTimer.textContent = "00:00";
+        timerInterval = setInterval(() => {
+          secondsElapsed++;
+          const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+          const secs = String(secondsElapsed % 60).padStart(2, '0');
+          recordingTimer.textContent = `${mins}:${secs}`;
+        }, 1000);
+
+      } catch (err) {
+        console.error("Microphone access denied:", err);
+        alert("Microphone permission denied. Please allow microhone usage and refresh.");
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && isRecording) {
+        mediaRecorder.stop();
+        isRecording = false;
+
+        // Reset button UI
+        recordBtn.classList.remove('pulsing-red', 'bg-red-500');
+        recordBtn.classList.add('bg-gradient-to-tr', 'from-teal-500', 'to-emerald-400');
+        recordIcon.setAttribute('data-lucide', 'mic');
+        lucide.createIcons();
+
+        clearInterval(timerInterval);
+        recordingTimer.classList.add('hidden');
+      }
+    }
+
+    async function uploadAudio(blob) {
+      const lang = languageSelect.value;
+
+      // Update UI to processing state
+      recordingStatus.textContent = "PROCESSING";
+      recordingStatus.classList.remove('text-red-500');
+      recordingStatus.classList.add('text-teal-400');
+      recordingMsg.textContent = uiStrings[lang].processing;
+
+      const formData = new FormData();
+
+      // Determine if text contains keywords to force urgent mock in backend
+      // We name the file appropriately to guide the backend fallback agent if Whisper/Gemini fails
+      let filename = 'user_audio.webm';
+      formData.append('audio', blob, filename);
+      formData.append('language', lang);
+
+      try {
+        const response = await fetch('/api/consult', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server returned error status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        displayResult(data);
+
+      } catch (err) {
+        console.error("Transcription upload failed:", err);
+        alert("System error processing audio. Check backend logs or try again.");
+      } finally {
+        // Reset status message
+        recordingStatus.textContent = uiStrings[lang].ready;
+        recordingStatus.classList.remove('text-teal-400');
+        recordingStatus.classList.add('text-slate-500');
+        recordingMsg.textContent = uiStrings[lang].press;
+      }
+    }
+
+    function displayResult(data) {
+      // Show output section
+      resultSection.classList.remove('hidden');
+
+      // Load transcript and answer
+      transcriptText.textContent = data.transcript;
+      guidanceAnswer.textContent = data.plain_answer;
+
+      // Reset remind later checkbox state
+      remindLaterCheckbox.checked = false;
+
+      // Handle urgent escalation flag
+      if (data.escalation_level === 'urgent') {
+        urgentBanner.classList.remove('hidden');
+      } else {
+        urgentBanner.classList.add('hidden');
+      }
+
+      // Smooth scroll to output
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Remind me later toast handler
+    remindLaterCheckbox.addEventListener('change', () => {
+      if (remindLaterCheckbox.checked) {
+        const lang = languageSelect.value;
+        showToast(uiStrings[lang].toast);
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+
+      toastMsg.textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

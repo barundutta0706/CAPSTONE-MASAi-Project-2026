@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+# from sqlalchemy.orm import Session
 from app.database.connection import get_db
 from app.models.database import Conversation, Message
 from app.models.schemas import ChatRequest, ChatResponseSchema, FeedbackRequest
@@ -7,7 +7,10 @@ from app.core.safety_validator import assess_escalation, sanitize_response
 from app.core.health_retriever import search_health_kb
 from app.core.llm_service import call_llm
 import uuid
-from typing import List
+from typing import List, Any
+
+# Session dummy type to support FastAPI dependency injection type hint
+Session = Any
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 

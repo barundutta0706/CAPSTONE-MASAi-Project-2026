@@ -812,3 +812,50 @@ h3 {
     max-width: none;
   }
 }
+
+/* New User-Research Prototype Enhancements Styles */
+.ocr-button, .body-map-button {
+  padding: 0;
+  background: var(--soft-blue);
+  color: var(--info);
+  border-radius: 8px;
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+}
+.chat-input {
+  grid-template-columns: 1fr 52px 52px 52px auto !important;
+}
+@media (max-width: 560px) {
+  .chat-input {
+    grid-template-columns: 1fr 52px 52px 52px !important;
+  }
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+}
+.modal-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.body-part:hover {
+  fill: #b2dfdb !important;
+}
+.body-part.selected {
+  fill: #005B5C !important;
+}

@@ -1,8 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
-import { getHospitals } from "../services/api";
+import { getHospitals, bookQueueToken } from "../services/api";
 import type { LanguageCode } from "../types";
+
+const LANG_BCP47: Record<LanguageCode, string> = {
+  hi: "hi-IN",
+  mr: "mr-IN",
+  ta: "ta-IN",
+  bn: "bn-IN",
+};
 
 type LocationState = "idle" | "requesting" | "granted" | "denied";
 
@@ -15,7 +22,7 @@ interface Hospital {
 }
 
 // Multilingual content
-const UI: Record<LanguageCode, Record<string, string>> = {
+const UI: Record<LanguageCode, Record<string, any>> = {
   hi: {
     title: "आपातकालीन सहायता",
     subtitle: "गंभीर लक्षण या खतरे की स्थिति में तुरंत मदद लें",
@@ -44,6 +51,14 @@ const UI: Record<LanguageCode, Record<string, string>> = {
     default_city: "डिफ़ॉल्ट सूची",
     city_prompt: "किस शहर के अस्पताल देखें?",
     disclaimer: "* यह सूची केवल संदर्भ के लिए है। आपातकाल में 112 डायल करें।",
+    book_token: "कतार टिकट बुक करें",
+    queue_title: "🎫 सक्रिय कतार पास",
+    token_num: "टोकन नंबर",
+    wait_time: "अनुमानित समय",
+    pos_ahead: "कतार में स्थान",
+    audio_broadcast: "📢 अधिकार और बारी सुनें",
+    cancel_token: "टिकट रद्द करें",
+    booking_progress: "टिकट बुक हो रहा है...",
   },
   mr: {
     title: "आणीबाणी सहाय्य",
@@ -73,6 +88,14 @@ const UI: Record<LanguageCode, Record<string, string>> = {
     default_city: "डीफॉल्ट यादी",
     city_prompt: "कोणत्या शहराचे रुग्णालय पहायचे?",
     disclaimer: "* ही यादी केवळ संदर्भासाठी आहे. आणीबाणीत 112 डायल करा.",
+    book_token: "रांग तिकीट बुक करा",
+    queue_title: "🎫 सक्रिय रांग पास",
+    token_num: "टोकन क्रमांक",
+    wait_time: "अंदाजे वेळ",
+    pos_ahead: "रांगेतील स्थान",
+    audio_broadcast: "📢 अधिकार आणि वेळ ऐका",
+    cancel_token: "तिकीट रद्द करा",
+    booking_progress: "तिकीट बुक होत आहे...",
   },
   ta: {
     title: "அவசர உதவி",
@@ -102,6 +125,14 @@ const UI: Record<LanguageCode, Record<string, string>> = {
     default_city: "இயல்புநிலை பட்டியல்",
     city_prompt: "எந்த நகரின் மருத்துவமனைகள் பார்க்க?",
     disclaimer: "* இது குறிப்பு மட்டுமே. அவசரநிலையில் 112 அழைக்கவும்.",
+    book_token: "வரிசை டோக்கன் பதிவு செய்",
+    queue_title: "🎫 செயலில் உள்ள வரிசை பாஸ்",
+    token_num: "டோக்கன் எண்",
+    wait_time: "மதிப்பிடப்பட்ட நேரம்",
+    pos_ahead: "வரிசை நிலை",
+    audio_broadcast: "📢 ஒலிபெருக்கி - உரிமைகள் மற்றும் முறையை கேளுங்கள்",
+    cancel_token: "டோக்கனை ரத்துசெய்",
+    booking_progress: "டோக்கன் முன்பதிவு செய்யப்படுகிறது...",
   },
   bn: {
     title: "জরুরি সহায়তা",
@@ -131,6 +162,14 @@ const UI: Record<LanguageCode, Record<string, string>> = {
     default_city: "ডিফল্ট তালিকা",
     city_prompt: "কোন শহরের হাসপাতাল দেখবেন?",
     disclaimer: "* এটি শুধু রেফারেন্সের জন্য। জরুরি অবস্থায় 112 ডায়াল করুন।",
+    book_token: "টোকেন বুক করুন",
+    queue_title: "🎫 সক্রিয় কিউ পাস",
+    token_num: "টোকেন নম্বর",
+    wait_time: "আনুমানিক সময়",
+    pos_ahead: "লাইনের অবস্থান",
+    audio_broadcast: "📢 লাউডস্পিকার - অধিকার এবং আপনার সময় শুনুন",
+    cancel_token: "টোকেন বাতিল করুন",
+    booking_progress: "টোকেন বুক করা হচ্ছে...",
   },
 };
 
@@ -147,6 +186,10 @@ export default function EmergencyPage() {
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [selectedCity, setSelectedCity] = useState("default");
   const [loadingHospitals, setLoadingHospitals] = useState(false);
+
+  // Token booking state variables
+  const [activeTokenPass, setActiveTokenPass] = useState<any | null>(null);
+  const [bookingInProgress, setBookingInProgress] = useState(false);
 
   const t = UI[language];
 
@@ -195,6 +238,38 @@ export default function EmergencyPage() {
       fetchHospitals(selectedCity);
     }
   }, [selectedCity]);
+
+  // Book token handlers
+  const handleBookToken = async (hospitalName: string) => {
+    setBookingInProgress(true);
+    try {
+      const patientName = "SwasthyaMitra Patient";
+      const pass = await bookQueueToken(hospitalName, selectedCity, patientName, language);
+      setActiveTokenPass(pass);
+    } catch (err: any) {
+      alert("Error booking token: " + err.message);
+    } finally {
+      setBookingInProgress(false);
+    }
+  };
+
+  const handleCancelToken = () => {
+    setActiveTokenPass(null);
+  };
+
+  const handleBroadcast = () => {
+    if (!activeTokenPass) return;
+    const text = activeTokenPass.rights_broadcast_text;
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = LANG_BCP47[language] || "hi-IN";
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    } else {
+      alert("TTS not supported: " + text);
+    }
+  };
 
   return (
     <section className="screen is-active" id="emergency">
@@ -258,6 +333,80 @@ export default function EmergencyPage() {
             📹 {t.video}
           </button>
         </div>
+
+        {/* Active Queue Pass Card */}
+        {activeTokenPass && (
+          <div
+            id="active-queue-pass"
+            style={{
+              background: "#eef7f6",
+              border: "2px dashed var(--primary)",
+              borderRadius: "14px",
+              padding: "20px",
+              marginBottom: "20px",
+              boxShadow: "0 4px 15px rgba(0, 91, 92, 0.08)",
+              position: "relative",
+            }}
+          >
+            {/* Ticket Notch effect */}
+            <div style={{
+              position: "absolute", left: "-10px", top: "50%", transform: "translateY(-50%)",
+              width: "20px", height: "20px", borderRadius: "50%", background: "#f5f5f5",
+              borderRight: "2px dashed var(--primary)", zIndex: 1
+            }} />
+            <div style={{
+              position: "absolute", right: "-10px", top: "50%", transform: "translateY(-50%)",
+              width: "20px", height: "20px", borderRadius: "50%", background: "#f5f5f5",
+              borderLeft: "2px dashed var(--primary)", zIndex: 1
+            }} />
+
+            <div style={{ textAlign: "center", borderBottom: "1px dashed #b2d8d8", paddingBottom: "12px", marginBottom: "12px" }}>
+              <span style={{ fontSize: "12px", color: "var(--primary)", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "1px" }}>
+                {t.queue_title}
+              </span>
+              <h2 style={{ fontSize: "18px", margin: "6px 0 2px", color: "var(--ink)" }}>{activeTokenPass.hospital_name}</h2>
+              <span style={{ fontSize: "11px", color: "var(--muted)" }}>Pass ID: {activeTokenPass.pass_id}</span>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", textAlign: "center", marginBottom: "16px" }}>
+              <div style={{ background: "#fff", padding: "10px", borderRadius: "8px", border: "1px solid #d0e7e5" }}>
+                <span style={{ fontSize: "11px", color: "var(--muted)", display: "block" }}>{t.token_num}</span>
+                <strong style={{ fontSize: "28px", color: "var(--primary)" }}>#{activeTokenPass.token_number}</strong>
+              </div>
+              <div style={{ background: "#fff", padding: "10px", borderRadius: "8px", border: "1px solid #d0e7e5" }}>
+                <span style={{ fontSize: "11px", color: "var(--muted)", display: "block" }}>{t.wait_time}</span>
+                <strong style={{ fontSize: "22px", color: "var(--ink)" }}>{activeTokenPass.estimated_wait_minutes} min</strong>
+                <span style={{ fontSize: "10px", color: "var(--muted)", display: "block", marginTop: "2px" }}>
+                  {t.pos_ahead}: {activeTokenPass.queue_position}
+                </span>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button
+                onClick={handleBroadcast}
+                style={{
+                  display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
+                  flex: 2, minHeight: "44px", background: "var(--primary)", color: "#fff",
+                  fontWeight: "bold", border: "none", borderRadius: "8px", cursor: "pointer",
+                  fontSize: "13px", boxShadow: "0 2px 8px rgba(0, 91, 92, 0.2)"
+                }}
+              >
+                🔊 {t.audio_broadcast}
+              </button>
+              <button
+                onClick={handleCancelToken}
+                style={{
+                  flex: 1, minHeight: "44px", background: "#fdf3f2", color: "var(--danger)",
+                  fontWeight: "bold", border: "1px solid #f5c5c2", borderRadius: "8px", cursor: "pointer",
+                  fontSize: "13px"
+                }}
+              >
+                ❌ {t.cancel_token}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Hospital List */}
         {locationState !== "idle" && (
@@ -331,16 +480,29 @@ export default function EmergencyPage() {
                     <span style={{ fontSize: "12px", color: "var(--muted)", fontWeight: "700" }}>
                       {hosp.distance}
                     </span>
-                    <a
-                      href={`tel:${hosp.phone}`}
-                      style={{
-                        fontSize: "12px", fontWeight: "700", padding: "4px 10px",
-                        borderRadius: "6px", background: "var(--primary)", color: "#fff",
-                        textDecoration: "none", whiteSpace: "nowrap",
-                      }}
-                    >
-                      📞 {t.call}
-                    </a>
+                    <div style={{ display: "flex", gap: "6px" }}>
+                      <a
+                        href={`tel:${hosp.phone}`}
+                        style={{
+                          fontSize: "12px", fontWeight: "700", padding: "4px 10px",
+                          borderRadius: "6px", background: "#edf3f7", color: "var(--ink)",
+                          textDecoration: "none", whiteSpace: "nowrap", border: "1px solid var(--line)"
+                        }}
+                      >
+                        📞 {t.call}
+                      </a>
+                      <button
+                        onClick={() => handleBookToken(hosp.name)}
+                        disabled={bookingInProgress || (activeTokenPass && activeTokenPass.hospital_name === hosp.name)}
+                        style={{
+                          fontSize: "12px", fontWeight: "700", padding: "4px 10px",
+                          borderRadius: "6px", background: "var(--primary)", color: "#fff",
+                          border: "none", cursor: bookingInProgress ? "not-allowed" : "pointer", whiteSpace: "nowrap",
+                        }}
+                      >
+                        🎫 {bookingInProgress && activeTokenPass?.hospital_name !== hosp.name ? t.booking_progress : t.book_token}
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))
@@ -361,7 +523,7 @@ export default function EmergencyPage() {
             {t.red_title}
           </h3>
           <ul style={{ paddingLeft: "18px", margin: 0, lineHeight: "2", color: "var(--ink)", fontSize: "14px" }}>
-            {(t.red_flags as string[]).map((flag, i) => (
+            {t.red_flags.map((flag: string, i: number) => (
               <li key={i}>{flag}</li>
             ))}
           </ul>

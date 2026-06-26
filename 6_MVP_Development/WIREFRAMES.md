@@ -74,7 +74,7 @@
 │  • कब डॉक्टर के पास जाएं                        │
 │                                                       │
 │─────────────────────────────────────────────────────│
-│ Type your question... [Attach Image] [🎤 Voice]  │ (Input area)
+│ Type your question... [📷 Upload Prescription] [👤 Body Map] [🎤 Voice] │
 │ [ Send ➜ ]                                          │
 │                                                       │
 │ [ Emergency Alert - Call 112 ]                      │ (Floating button - red)
@@ -88,10 +88,11 @@
 - **Feedback Buttons**: Thumbs up/down for response quality
 - **Suggested Follow-ups**: Quick replies for common next questions
 - **Voice Input**: Prominent microphone button
+- **Prescription OCR Button**: Triggers camera/image upload to parse English prescription details
+- **Body Map Selector Button**: Opens the visual body map modal
 - **Emergency Alert**: Red floating action button for escalation
 - **Language Display**: Shows current active language
 - **Copy Action**: Each bot response includes a copy-to-clipboard control
-- **MVP Scope Note**: Image attachment is not part of the MVP unless a medical image-upload feature is added to `FEATURES.md`
 
 ---
 
@@ -281,7 +282,7 @@
 
 ---
 
-## 7. Emergency/Escalation Flow
+## 7. Emergency & Queue Escalation Flow
 
 ```
 ┌──────────────────────────────────────┐
@@ -291,17 +292,23 @@
 │  [ 🚑 Call Emergency (112) ]         │ (Red, large)
 │                                       │
 │  [ 📱 Contact Local Hospital ]       │ (Secondary)
+│  [ 🎫 Book Remote Queue Token ]      │ (New Feature)
 │                                       │
-│  [ 👨‍⚕️ Video Consult (Coming Soon) ]  │ (Disabled)
-│                                       │
-│  ─────────────────────────────────   │
+│  ┌─────────────────────────────────┐  │
+│  │ 🎫 ACTIVE QUEUE PASS            │  │ (Visible once booked)
+│  │ Hospital: Sassoon Gen Hospital  │  │
+│  │ Pass ID: SM-892                 │  │
+│  │ Queue Position: 4               │  │
+│  │ Estimated Wait: 12 mins         │  │
+│  │                                 │  │
+│  │ [ 📢 Broadcast Turn & Rights ]  │  │ (Audio speak-out)
+│  └─────────────────────────────────┘  │
 │                                       │
 │  Symptoms requiring urgent care:     │
 │  • Severe chest pain                 │
 │  • Difficulty breathing              │
 │  • Loss of consciousness             │
 │  • Severe bleeding                   │
-│  • Choking/Airway obstruction        │
 │                                       │
 │  [ Back to Chat ]                    │
 │                                       │

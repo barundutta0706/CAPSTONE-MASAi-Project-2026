@@ -3,7 +3,8 @@ import type { LanguageCode } from "../types";
 export const languages: Record<LanguageCode, { label: string; greeting: string; nativeName: string }> = {
   hi: { label: "Hindi", nativeName: "हिंदी", greeting: "नमस्ते" },
   ta: { label: "Tamil", nativeName: "தமிழ்", greeting: "வணக்கம்" },
-  bn: { label: "Bengali", nativeName: "বাংলা", greeting: "হ্যালো" }
+  bn: { label: "Bengali", nativeName: "বাংলা", greeting: "হ্যালো" },
+  mr: { label: "Marathi", nativeName: "मराठी", greeting: "नमस्कार" }
 };
 
 export const uiText: Record<LanguageCode, Record<string, string>> = {
@@ -48,5 +49,19 @@ export const uiText: Record<LanguageCode, Record<string, string>> = {
     record: "রেকর্ড করুন",
     stop: "থামান",
     confirmTranscript: "ট্রান্সক্রিপ্ট পাঠান"
+  },
+  mr: {
+    assistant: "तुमचा AI आरोग्य सहाय्यक",
+    startChat: "चॅट सुरू करा",
+    useVoice: "आवाजाने विचारा",
+    privacy: "तुमचे प्रश्न सुरक्षित आहेत; सध्या MVP मध्ये mock data वापरला जात आहे.",
+    askPlaceholder: "तुमचा आरोग्य प्रश्न लिहा...",
+    send: "पाठवा",
+    emergency: "आणीबाणी 112",
+    settings: "सेटिंग्ज",
+    newSession: "नवीन सत्र",
+    record: "रेकॉर्ड करा",
+    stop: "थांबवा",
+    confirmTranscript: "उतारा पाठवा"
   }
 };
