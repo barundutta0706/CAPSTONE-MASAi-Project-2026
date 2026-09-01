@@ -1,95 +1,82 @@
-import uuid
-from datetime import datetime
+import os
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.pool import StaticPool
 
-class MockColumn:
-    def __init__(self, name):
-        self.name = name
-    def __eq__(self, other):
-        return lambda instance: getattr(instance, self.name, None) == other
-    def desc(self):
-        return self
+# Get DATABASE_URL from environment, default to SQLite for local dev
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./swasthyamitra.db")
 
-class MockBase:
-    pass
+# Create SQLAlchemy engine with connection pooling
+if DATABASE_URL.startswith("sqlite"):
+    # SQLite configuration with StaticPool for single-file compatibility
+    engine = create_engine(
+        DATABASE_URL,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+        echo=False  # Set to True for SQL query debugging
+    )
+else:
+    # PostgreSQL configuration with connection pooling
+    engine = create_engine(
+        DATABASE_URL,
+        pool_size=10,  # Maximum number of database connections
+        max_overflow=20,  # Maximum overflow beyond pool_size
+        pool_pre_ping=True,  # Verify connections before using
+        pool_recycle=3600,  # Recycle connections after 1 hour
+        echo=False
+    )
 
-Base = MockBase
-engine = None
+# Create SessionLocal class for database sessions
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
 
-class MockQuery:
-    def __init__(self, model_class, db_session):
-        self.model_class = model_class
-        self.db_session = db_session
-        self.filters = []
+# Create declarative Base class for ORM models
+Base = declarative_base()
 
-    def filter(self, *criterion):
-        self.filters.extend(criterion)
-        return self
-
-    def order_by(self, *args):
-        return self
-
-    def first(self):
-        results = self.all()
-        return results[0] if results else None
-
-    def all(self):
-        if self.model_class not in MockSession.store:
-            return []
-        items = list(MockSession.store[self.model_class].values())
-
-        # Apply filters
-        filtered_items = []
-        for item in items:
-            match = True
-            for f in self.filters:
-                if callable(f):
-                    if not f(item):
-                        match = False
-                        break
-            if match:
-                filtered_items.append(item)
-
-        # Sort by created_at desc if available
-        if self.model_class.__name__ == "Conversation":
-            filtered_items.sort(key=lambda x: getattr(x, "created_at", datetime.min), reverse=True)
-        return filtered_items
-
-    def count(self):
-        return len(self.all())
-
-class MockSession:
-    # In-memory store shared across all sessions
-    store = {} # {ModelClass: {id: obj}}
-
-    def __init__(self):
-        pass
-
-    def add(self, obj):
-        cls = obj.__class__
-        if cls not in MockSession.store:
-            MockSession.store[cls] = {}
-        MockSession.store[cls][obj.id] = obj
-
-    def commit(self):
-        pass
-
-    def refresh(self, obj):
-        pass
-
-    def query(self, model_class):
-        return MockQuery(model_class, self)
-
-    def delete(self, obj):
-        cls = obj.__class__
-        if cls in MockSession.store and obj.id in MockSession.store[cls]:
-            del MockSession.store[cls][obj.id]
-
-    def close(self):
-        pass
 
 def get_db():
-    db = MockSession()
+    """
+    Dependency function to get database session.
+    Usage in FastAPI:
+        @app.get("/endpoint")
+        def endpoint(db: Session = Depends(get_db)):
+            ...
+    """
+    db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
+
+
+def init_db():
+    """
+    Initialize database - create all tables.
+    Called on application startup.
+    """
+    Base.metadata.create_all(bind=engine)
+
+
+def check_db_health():
+    """
+    Health check query to verify database connection.
+    Returns True if healthy, False otherwise.
+    """
+    db = None
+    try:
+        from sqlalchemy import text
+        db = SessionLocal()
+        db.execute(text("SELECT 1"))
+        return True
+    except Exception as e:
+        import logging
+        logging.error(f"Database health check failed: {e}")
+        return False
+    finally:
+        # CRITICAL: Always close connection even on error
+        if db:
+            db.close()

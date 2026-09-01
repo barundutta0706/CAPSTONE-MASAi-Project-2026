@@ -1,15 +1,41 @@
 import os
 import base64
-import requests
+import httpx
 import re
 from typing import Dict, Any, Optional, List
 from app.core.config import settings
+import logging
 
-# Initialize Haystack 2.x components gracefully (bypassed for startup performance)
-HAYSTACK_AVAILABLE = False
-# Dummy decorator if haystack is not installed
-def component(cls):
-    return cls
+# Configure logging
+logger = logging.getLogger(__name__)
+
+# Initialize Haystack 2.x components
+HAYSTACK_AVAILABLE = True
+
+# Try importing Haystack components
+try:
+    from haystack import Pipeline, Document, component
+    from haystack.document_stores.in_memory import InMemoryDocumentStore
+    from haystack.components.retrievers.in_memory import InMemoryBM25Retriever
+    from haystack.components.builders import PromptBuilder
+    print("[Haystack] Successfully imported Haystack 2.x components")
+except ImportError as e:
+    print(f"[Haystack] Import failed: {e}. Falling back to direct LLM calls.")
+    HAYSTACK_AVAILABLE = False
+    # Dummy decorator if haystack is not installed
+    def component(cls):
+        return cls
+    # Dummy classes for fallback
+    class Document:
+        pass
+    class InMemoryDocumentStore:
+        pass
+    class InMemoryBM25Retriever:
+        pass
+    class PromptBuilder:
+        pass
+    class Pipeline:
+        pass
 
 # -------------------------------------------------------------
 # Component: Simple Gemini Generator (for Haystack RAG)
@@ -20,22 +46,28 @@ class SimpleGeminiGenerator:
         self.api_key = api_key
         self.model_name = model_name
 
-    def run(self, prompt: str):
+    async def run(self, prompt: str):
         if not self.api_key:
             return {"replies": ["चिकित्सीय सलाह के लिए कृपया सीधे डॉक्टर से मिलें। (API Key missing)"]}
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent?key={self.api_key}"
-            headers = {"Content-Type": "application/json"}
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent"
+            headers = {
+                "Content-Type": "application/json",
+                "x-goog-api-key": self.api_key  # Use header instead of query param
+            }
             payload = {
                 "contents": [{"parts": [{"text": prompt}]}]
             }
-            response = requests.post(url, headers=headers, json=payload, timeout=15)
-            response.raise_for_status()
-            data = response.json()
-            reply = data["candidates"][0]["content"]["parts"][0]["text"]
-            return {"replies": [reply]}
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                response = await client.post(url, headers=headers, json=payload)
+                response.raise_for_status()
+                data = response.json()
+                reply = data["candidates"][0]["content"]["parts"][0]["text"]
+                return {"replies": [reply]}
         except Exception as e:
-            return {"replies": [f"चिकित्सा सलाह उपलब्ध नहीं है। (त्रुटि: {str(e)}). कृपया डॉक्टर से संपर्क करें।"]}
+            # SECURITY: Never expose internal error details to users
+            logger.error(f"[SimpleGeminiGenerator] API call failed: {str(e)}")
+            return {"replies": ["चिकित्सा सलाह उपलब्ध नहीं है। कृपया डॉक्टर से संपर्क करें।"]}
 
 # -------------------------------------------------------------
 # Agent 1: SymptomUnderstandingAgent (STT)
@@ -54,7 +86,7 @@ class SymptomUnderstandingAgent:
         except Exception as e:
             print(f"[SymptomUnderstandingAgent] Local Whisper not loaded: {e}. Will rely on Sarvam/Gemini APIs.")
 
-    def transcribe(self, audio_file_path: str, language: str) -> dict:
+    async def transcribe(self, audio_file_path: str, language: str) -> dict:
         """
         Transcribes audio using:
         1. Sarvam AI Speech-to-Text (saaras:v3)
@@ -62,11 +94,11 @@ class SymptomUnderstandingAgent:
         3. Gemini 2.5 Flash Audio API
         4. Structured offline mock transcripts.
         """
-        print(f"[SymptomUnderstandingAgent] Transcribing file: {audio_file_path} in language code: {language}")
+        logger.info(f"[SymptomUnderstandingAgent] Transcribing file in language: {language}")
 
         # Check if the file is a dummy/tiny test file (< 1KB)
         if os.path.exists(audio_file_path) and os.path.getsize(audio_file_path) < 1024:
-            print("[SymptomUnderstandingAgent] Dummy or tiny audio file detected. Using mock fallback.")
+            logger.info("[SymptomUnderstandingAgent] Dummy or tiny audio file detected. Using mock fallback.")
             # Retrieve mock fallback directly
             mock_transcripts = {
                 "hi": "मुझे दो दिन से बुखार है और मेरी छाती में तेज दर्द हो रहा है, सांस लेने में भी तकलीफ है।",
@@ -83,7 +115,8 @@ class SymptomUnderstandingAgent:
                     "bn": "আমার হালকা জ্বর এবং কাশি হয়েছে, দয়া করে কিছু ঘরোয়া প্রতিকার বলুন।"
                 }
                 text = normal_transcripts.get(language, normal_transcripts["hi"])
-            print(f"[SymptomUnderstandingAgent] Mock fallback success: '{text}'")
+            # PRIVACY: Do not log PHI - only log metadata
+            logger.info(f"[SymptomUnderstandingAgent] Mock fallback success (length: {len(text)} chars, language: {language})")
             return {"transcript": text, "method": "mock_fallback"}
 
         # Read file bytes for API requests
@@ -117,15 +150,16 @@ class SymptomUnderstandingAgent:
                     "model": "saaras:v3",
                     "language_code": f"{language}-IN"
                 }
-                res = requests.post(url, headers=headers, files=files, data=data, timeout=15)
-                if res.status_code == 200:
-                    res_data = res.json()
-                    transcript = res_data.get("transcript", "").strip()
-                    if transcript:
-                        print(f"[SymptomUnderstandingAgent] Sarvam STT success: '{transcript}'")
-                        return {"transcript": transcript, "method": "sarvam_stt"}
+                async with httpx.AsyncClient(timeout=15.0) as client:
+                    res = await client.post(url, headers=headers, files=files, data=data)
+                    if res.status_code == 200:
+                        res_data = res.json()
+                        transcript = res_data.get("transcript", "").strip()
+                        if transcript:
+                            logger.info(f"[SymptomUnderstandingAgent] Sarvam STT success (length: {len(transcript)} chars)")
+                            return {"transcript": transcript, "method": "sarvam_stt"}
             except Exception as e:
-                print(f"[SymptomUnderstandingAgent] Sarvam STT failed: {e}. Trying next option...")
+                logger.warning(f"[SymptomUnderstandingAgent] Sarvam STT failed: {str(e)}. Trying next option...")
 
         # 2. Try Local Whisper
         if self.whisper_model is not None:
@@ -133,10 +167,11 @@ class SymptomUnderstandingAgent:
                 result = self.whisper_model.transcribe(audio_file_path, fp16=False, language=language)
                 text = result.get("text", "").strip()
                 if text:
-                    print(f"[SymptomUnderstandingAgent] Whisper success: '{text}'")
+                    # PRIVACY: Do not log PHI - only log metadata
+                    logger.info(f"[SymptomUnderstandingAgent] Whisper success (length: {len(text)} chars)")
                     return {"transcript": text, "method": "whisper"}
             except Exception as e:
-                print(f"[SymptomUnderstandingAgent] Whisper transcribing failed: {e}. Trying Gemini API...")
+                logger.warning(f"[SymptomUnderstandingAgent] Whisper transcribing failed: {str(e)}. Trying Gemini API...")
 
         # 3. Try Gemini API Audio Transcription
         if settings.GEMINI_API_KEY and audio_base64:
@@ -149,7 +184,7 @@ class SymptomUnderstandingAgent:
                 elif audio_file_path.endswith(".m4a"):
                     mime_type = "audio/m4a"
 
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={settings.GEMINI_API_KEY}"
+                url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
                 prompt = (
                     "Transcribe this audio file accurately. "
                     "Write the transcription in the script of the spoken Indian language "
@@ -166,15 +201,20 @@ class SymptomUnderstandingAgent:
                         ]
                     }]
                 }
-                res = requests.post(url, headers={"Content-Type": "application/json"}, json=payload, timeout=20)
-                res.raise_for_status()
-                data = res.json()
-                text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                if text:
-                    print(f"[SymptomUnderstandingAgent] Gemini API success: '{text}'")
-                    return {"transcript": text, "method": "gemini_api"}
+                headers = {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": settings.GEMINI_API_KEY
+                }
+                async with httpx.AsyncClient(timeout=20.0) as client:
+                    res = await client.post(url, headers=headers, json=payload)
+                    res.raise_for_status()
+                    data = res.json()
+                    text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    if text:
+                        logger.info(f"[SymptomUnderstandingAgent] Gemini API success (length: {len(text)} chars)")
+                        return {"transcript": text, "method": "gemini_api"}
             except Exception as e:
-                print(f"[SymptomUnderstandingAgent] Gemini API transcription failed: {e}. Using mock fallback.")
+                logger.warning(f"[SymptomUnderstandingAgent] Gemini API transcription failed: {str(e)}. Using mock fallback.")
 
         # 4. Offline Mock Fallback
         mock_transcripts = {
@@ -194,7 +234,8 @@ class SymptomUnderstandingAgent:
             }
             text = normal_transcripts.get(language, normal_transcripts["hi"])
 
-        print(f"[SymptomUnderstandingAgent] Mock fallback success: '{text}'")
+        # PRIVACY: Do not log PHI - only log metadata
+        logger.info(f"[SymptomUnderstandingAgent] Final mock fallback (length: {len(text)} chars, language: {language})")
         return {"transcript": text, "method": "mock_fallback"}
 
 # -------------------------------------------------------------
@@ -259,7 +300,10 @@ class HealthGuidanceAgent:
 
             Answer:
             """
-            prompt_builder = PromptBuilder(template=prompt_template)
+            prompt_builder = PromptBuilder(
+                template=prompt_template,
+                required_variables=["documents", "question", "language"]
+            )
             generator = SimpleGeminiGenerator(api_key=settings.GEMINI_API_KEY)
 
             self.pipeline = Pipeline()
@@ -273,31 +317,32 @@ class HealthGuidanceAgent:
         except Exception as e:
             print(f"[HealthGuidanceAgent] Failed to initialize Haystack RAG: {e}. Will use direct fallback.")
 
-    def get_guidance(self, query: str, language: str) -> str:
+    async def get_guidance(self, query: str, language: str) -> str:
         """
         Runs the RAG pipeline. Falls back to direct Gemini call or offline mocks if RAG fails.
         """
-        print(f"[HealthGuidanceAgent] Getting guidance for query: '{query}' in language: {language}")
+        # PRIVACY: Do not log PHI - only log metadata
+        logger.info(f"[HealthGuidanceAgent] Getting guidance (query length: {len(query)} chars, language: {language})")
 
         # 1. Try Haystack RAG Pipeline
         if self.pipeline:
             try:
-                result = self.pipeline.run({
+                result = await self.pipeline.arun({
                     "retriever": {"query": query},
                     "prompt_builder": {"question": query, "language": language}
                 })
                 replies = result.get("generator", {}).get("replies", [])
                 if replies:
                     answer = replies[0].strip()
-                    print(f"[HealthGuidanceAgent] RAG Pipeline success: '{answer}'")
+                    logger.info(f"[HealthGuidanceAgent] RAG Pipeline success (length: {len(answer)} chars)")
                     return answer
             except Exception as e:
-                print(f"[HealthGuidanceAgent] RAG Pipeline run failed: {e}. Trying direct Gemini prompt...")
+                logger.warning(f"[HealthGuidanceAgent] RAG Pipeline run failed: {str(e)}. Trying direct Gemini prompt...")
 
         # 2. Try Direct Gemini Call (if pipeline failed or didn't load)
         if settings.GEMINI_API_KEY:
             try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={settings.GEMINI_API_KEY}"
+                url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
                 prompt = f"""
                 You are SwasthyaMitra, a helpful health assistant. Answer in the requested language script.
                 Language: {language}
@@ -305,14 +350,19 @@ class HealthGuidanceAgent:
                 Rule: Do not diagnose or prescribe. Keep under 80 words. Respond in the native script (Devanagari for Hindi, Tamil script for Tamil, Bengali script for Bengali).
                 """
                 payload = {"contents": [{"parts": [{"text": prompt}]}]}
-                response = requests.post(url, headers={"Content-Type": "application/json"}, json=payload, timeout=12)
-                response.raise_for_status()
-                data = response.json()
-                answer = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                print(f"[HealthGuidanceAgent] Direct Gemini API success: '{answer}'")
-                return answer
+                headers = {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": settings.GEMINI_API_KEY
+                }
+                async with httpx.AsyncClient(timeout=12.0) as client:
+                    response = await client.post(url, headers=headers, json=payload)
+                    response.raise_for_status()
+                    data = response.json()
+                    answer = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    logger.info(f"[HealthGuidanceAgent] Direct Gemini API success (length: {len(answer)} chars)")
+                    return answer
             except Exception as e:
-                print(f"[HealthGuidanceAgent] Direct Gemini guidance call failed: {e}")
+                logger.warning(f"[HealthGuidanceAgent] Direct Gemini guidance call failed: {str(e)}")
 
         # 3. Fallback answers
         fallback_answers = {
@@ -321,7 +371,8 @@ class HealthGuidanceAgent:
             "bn": "নমস্কার। সর্বদা ডাক্তারের পরামর্শ নিন। সময়মতো ওষুধ খান, লবণ খাওয়া কমান এবং বিশ্রাম নিন।"
         }
         answer = fallback_answers.get(language, fallback_answers["hi"])
-        print(f"[HealthGuidanceAgent] Fallback success: '{answer}'")
+        # PRIVACY: Do not log PHI - only log metadata
+        logger.info(f"[HealthGuidanceAgent] Fallback answer returned (length: {len(answer)} chars, language: {language})")
         return answer
 
 # -------------------------------------------------------------
@@ -329,31 +380,74 @@ class HealthGuidanceAgent:
 # -------------------------------------------------------------
 class EscalationAgent:
     def __init__(self):
-        # Case-insensitive red flag keywords for urgent cases (English, Hindi, Tamil, Bengali)
+        # EMERGENCY: Life-threatening symptoms requiring immediate medical attention
+        self.emergency_keywords = [
+            # English
+            "chest pain", "heart attack", "stroke", "unconscious", "not breathing",
+            "severe bleeding", "choking", "seizure", "suicide", "kill myself", "end my life",
+            "want to die", "no reason to live",
+            # Hindi
+            "दिल का दौरा", "हार्ट अटैक", "बेहोश", "सांस नहीं", "आत्महत्या", "मरना चाहता",
+            "जीने की इच्छा नहीं", "खुद को मार",
+            # Tamil
+            "மாரடைப்பு", "மயக்கம்", "சுவாசிக்க முடியாது", "தற்கொலை", "இறக்க விரும்புகிறேன்",
+            "வாழ விருப்பமில்லை",
+            # Bengali
+            "হার্ট অ্যাটাক", "অজ্ঞান", "শ্বাস নিতে পারছি না", "আত্মহত্যা", "মরতে চাই",
+            "বাঁচতে চাই না", "নিজেকে মারতে"
+        ]
+
+        # URGENT: Serious symptoms requiring medical attention within hours
         self.urgent_keywords = [
             # English
-            "chest pain", "difficulty breathing", "bleeding heavily", "pregnant and bleeding",
-            "heart attack", "stroke", "unconscious", "breath", "bleed", "choking", "accident",
+            "difficulty breathing", "pregnant and bleeding", "severe pain", "high fever",
+            "blood in stool", "blood in urine", "accident", "injury", "burn",
             # Hindi
-            "छाती", "सांस", "दम", "खून", "गर्भवती", "गर्भावस्था", "रक्त", "हार्ट", "अटॅक", "बेहोश",
+            "सांस लेने में तकलीफ", "गर्भवती और खून", "तेज दर्द", "तेज बुखार", "दुर्घटना",
             # Tamil
-            "நெஞ்சு", "மூச்சு", "இரத்தம்", "கர்ப்பிணி", "மயக்கம்",
+            "சுவாசிப்பதில் சிரமம்", "கர்ப்பிணி இரத்தப்போக்கு", "கடுமையான வலி", "விபத்து",
             # Bengali
-            "বুকে", "শ্বাস", "রক্ত", "গর্ভবতী", "অজ্ঞান"
+            "শ্বাস নিতে কষ্ট", "গর্ভবতী এবং রক্তপাত", "তীব্র ব্যথা", "দুর্ঘটনা"
+        ]
+
+        # CAUTION: Moderate symptoms requiring medical evaluation within 24-48 hours
+        self.caution_keywords = [
+            # English
+            "persistent fever", "vomiting", "diarrhea", "rash", "swelling",
+            # Hindi
+            "लगातार बुखार", "उल्टी", "दस्त", "चकत्ते", "सूजन",
+            # Tamil
+            "தொடர் காய்ச்சல்", "வாந்தி", "வயிற்றுப்போக்கு", "வீக்கம்",
+            # Bengali
+            "ক্রমাগত জ্বর", "বমি", "ডায়রিয়া", "ফোলা"
         ]
 
     def evaluate(self, transcript: str, answer: str) -> str:
         """
         Scans both transcript and answer for red flags.
-        Returns "urgent" or "normal".
+        Returns escalation level: "emergency", "urgent", "caution", or "safe".
         """
         combined_text = (transcript + " " + answer).lower()
-        print(f"[EscalationAgent] Scanning text for red flags...")
+        import logging
+        logging.info(f"[EscalationAgent] Scanning text for red flags (length: {len(combined_text)} chars)")
 
+        # Check for EMERGENCY keywords first (highest priority)
+        for kw in self.emergency_keywords:
+            if kw.lower() in combined_text:
+                logging.warning(f"[EscalationAgent] EMERGENCY red flag detected: '{kw}' -> Escalation: EMERGENCY")
+                return "emergency"
+
+        # Check for URGENT keywords
         for kw in self.urgent_keywords:
             if kw.lower() in combined_text:
-                print(f"[EscalationAgent] Matched red flag: '{kw}' -> Escalating to URGENT.")
+                logging.warning(f"[EscalationAgent] URGENT red flag detected: '{kw}' -> Escalation: URGENT")
                 return "urgent"
 
-        print("[EscalationAgent] No red flags matched -> Escalation level NORMAL.")
-        return "normal"
+        # Check for CAUTION keywords
+        for kw in self.caution_keywords:
+            if kw.lower() in combined_text:
+                logging.info(f"[EscalationAgent] CAUTION flag detected: '{kw}' -> Escalation: CAUTION")
+                return "caution"
+
+        logging.info("[EscalationAgent] No red flags detected -> Escalation level: SAFE")
+        return "safe"

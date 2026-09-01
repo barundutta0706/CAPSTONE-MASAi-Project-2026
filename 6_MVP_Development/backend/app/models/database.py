@@ -1,35 +1,73 @@
 import uuid
 from datetime import datetime
-from app.database.connection import Base, MockColumn
+from sqlalchemy import Column, String, DateTime, Boolean, ForeignKey, Text, Integer
+from sqlalchemy.orm import relationship
+from app.database.connection import Base
+
 
 class Conversation(Base):
-    id = MockColumn("id")
-    created_at = MockColumn("created_at")
-    language = MockColumn("language")
-    age_group = MockColumn("age_group")
-    region = MockColumn("region")
+    """User conversation session table"""
+    __tablename__ = "conversations"
 
-    def __init__(self, id=None, language=None, age_group="adult", region="semiUrban"):
-        self.id = id or str(uuid.uuid4())
-        self.created_at = datetime.utcnow()
-        self.language = language
-        self.age_group = age_group
-        self.region = region
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    language = Column(String(10), nullable=False, default="hi")  # hi, ta, bn, mr
+    age_group = Column(String(20), default="adult")  # child, adult, senior
+    region = Column(String(20), default="semiUrban")  # urban, semiUrban, rural
+
+    # Relationship to messages
+    messages = relationship("Message", back_populates="conversation", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<Conversation(id={self.id}, language={self.language}, created={self.created_at})>"
+
 
 class Message(Base):
-    id = MockColumn("id")
-    conversation_id = MockColumn("conversation_id")
-    role = MockColumn("role")
-    content = MockColumn("content")
-    timestamp = MockColumn("timestamp")
-    feedback = MockColumn("feedback")
-    escalation_recommended = MockColumn("escalation_recommended")
+    """Individual message in a conversation"""
+    __tablename__ = "messages"
 
-    def __init__(self, id=None, conversation_id=None, role=None, content=None, escalation_recommended=False):
-        self.id = id or str(uuid.uuid4())
-        self.conversation_id = conversation_id
-        self.role = role
-        self.content = content
-        self.timestamp = datetime.utcnow()
-        self.feedback = None
-        self.escalation_recommended = escalation_recommended
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    conversation_id = Column(String(36), ForeignKey("conversations.id"), nullable=False, index=True)
+    role = Column(String(20), nullable=False)  # user, assistant, system
+    content = Column(Text, nullable=False)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    feedback = Column(String(20), nullable=True)  # thumbs_up, thumbs_down
+    escalation_recommended = Column(Boolean, default=False, nullable=False, index=True)
+
+    # Relationship to conversation
+    conversation = relationship("Conversation", back_populates="messages")
+
+    def __repr__(self):
+        return f"<Message(id={self.id}, role={self.role}, conversation={self.conversation_id})>"
+
+
+class UserProfile(Base):
+    """User profile for authenticated users (Phase 3)"""
+    __tablename__ = "user_profiles"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    email = Column(String(255), unique=True, nullable=True, index=True)
+    hashed_password = Column(String(255), nullable=True)
+    preferred_language = Column(String(10), default="hi")
+    age_group = Column(String(20), default="adult")
+    region = Column(String(20), default="semiUrban")
+    is_active = Column(Boolean, default=True)
+
+    def __repr__(self):
+        return f"<UserProfile(id={self.id}, email={self.email})>"
+
+
+class SessionFeedback(Base):
+    """Feedback on conversation sessions for analytics"""
+    __tablename__ = "session_feedback"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    conversation_id = Column(String(36), ForeignKey("conversations.id"), nullable=False, index=True)
+    message_id = Column(String(36), ForeignKey("messages.id"), nullable=True, index=True)
+    rating = Column(String(20), nullable=False)  # thumbs_up, thumbs_down, 1-5 stars
+    feedback_text = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    def __repr__(self):
+        return f"<SessionFeedback(id={self.id}, rating={self.rating})>"

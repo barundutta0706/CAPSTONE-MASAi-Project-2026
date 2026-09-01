@@ -1,0 +1,223 @@
+# Child Health and Vaccination Schedule
+
+## Infant Care (0-12 Months)
+
+### Newborn Care (0-1 Month)
+- Exclusive breastfeeding (no water, no other food)
+- Umbilical cord care (keep dry, clean with spirit)
+- Burp baby after each feed
+- Sleep on back to prevent SIDS
+- Regular check-ups (at 3 days, 1 week, 1 month)
+- Weight check (should regain birth weight by 2 weeks)
+
+### 2-6 Months
+- Continue exclusive breastfeeding
+- Tummy time when awake (builds strength)
+- Track developmental milestones
+- Ensure adequate sleep (14-17 hours per day)
+- Keep baby away from sick people
+
+### 6-12 Months
+- Start complementary foods at 6 months
+- Continue breastfeeding up to 2 years
+- Introduce one new food at a time (3-day rule)
+- Start with mashed foods (rice, dal, vegetables)
+- Gradually increase texture
+- No honey before 1 year
+- No cow's milk before 1 year
+
+## Vaccination Schedule (India - National Immunization Program)
+
+### At Birth
+- BCG (Tuberculosis) - single dose, left shoulder
+- OPV-0 (Polio) - oral drops
+- Hepatitis B-1 - within 24 hours
+
+### 6 Weeks
+- OPV-1
+- Pentavalent-1 (DPT + Hib + Hepatitis B)
+- Rotavirus-1 (diarrhea prevention)
+- PCV-1 (Pneumococcal)
+- IPV-1 (Injectable Polio)
+
+### 10 Weeks
+- OPV-2
+- Pentavalent-2
+- Rotavirus-2
+- PCV-2
+
+### 14 Weeks
+- OPV-3
+- Pentavalent-3
+- Rotavirus-3
+- PCV-3
+- IPV-2
+
+### 9-12 Months
+- Measles-Rubella-1 (MR-1) or MMR-1
+- PCV Booster
+- JE-1 (Japanese Encephalitis) - in endemic areas
+
+### 16-24 Months
+- DPT Booster-1
+- OPV Booster
+- Measles-Rubella-2 (MR-2) or MMR-2
+- JE-2 (if applicable)
+
+### 5-6 Years
+- DPT Booster-2
+- OPV Booster
+
+### 10 Years
+- TT (Tetanus) or Tdap
+
+## Common Childhood Illnesses
+
+### Fever in Children
+- Normal: 97-100°F (36.1-37.8°C)
+- Low fever: 100-102°F
+- Moderate: 102-104°F
+- High: Above 104°F
+
+**Home Care:**
+- Give paracetamol (dose by weight, ask doctor)
+- Light clothing
+- Room temperature sponging (NOT cold water)
+- Plenty of fluids
+
+**When to See Doctor:**
+- Fever in baby under 3 months (any fever)
+- Fever above 104°F
+- Fever lasting more than 3 days
+- Rash with fever
+- Difficulty breathing
+- Not drinking fluids
+- Excessive crying or irritability
+- Seizures
+
+### Diarrhea in Children
+- Give ORS after each loose stool
+- Continue breastfeeding
+- Continue normal food (not heavy)
+- Give zinc supplements (as per doctor)
+- Monitor for dehydration
+
+**Dehydration Signs:**
+- Sunken eyes
+- Dry mouth and tongue
+- No tears when crying
+- No wet diaper for 6+ hours
+- Sunken soft spot (fontanelle) in infants
+- Lethargy
+
+### Common Cold in Children
+- Saline nasal drops for stuffy nose
+- Warm fluids (for older children)
+- Humidifier in room
+- Elevate head while sleeping
+- No cough medicine for children under 4 years
+
+## Growth Monitoring
+
+### Weight Gain
+- Birth to 3 months: 150-200g per week
+- 3-6 months: 100-150g per week
+- 6-12 months: 70-90g per week
+
+### Height/Length
+- Track on growth chart at every visit
+- Should follow growth curve
+
+### Development Milestones
+
+**3 Months:**
+- Lifts head and chest
+- Smiles at people
+- Follows objects with eyes
+
+**6 Months:**
+- Rolls over
+- Sits with support
+- Babbles
+
+**9 Months:**
+- Sits without support
+- Crawls
+- Says "mama" or "dada"
+
+**12 Months:**
+- Stands with support
+- Walks holding furniture
+- Says 1-2 words
+
+**Consult doctor if child is not meeting milestones**
+
+## Nutrition for Children (6 Months - 5 Years)
+
+### 6-12 Months (Complementary Feeding)
+- Start with rice porridge, mashed dal
+- Mashed vegetables (potato, carrot, pumpkin)
+- Mashed fruits (banana, apple, papaya)
+- Add ghee/oil to increase calories
+- Start with 2-3 spoons, gradually increase
+- By 12 months: 3 meals + 2 snacks
+
+### 1-3 Years (Toddler)
+- Family food with less spice
+- Milk (2-3 cups per day)
+- Protein (dal, egg, chicken, paneer)
+- Fruits and vegetables
+- Whole grains
+- Healthy snacks (not chips/biscuits)
+
+### 3-5 Years (Preschool)
+- Balanced diet with all food groups
+- Limit sweets and junk food
+- Encourage water over juice
+- Make meal times pleasant
+
+## Warning Signs - Seek Medical Help
+
+**Immediate Emergency:**
+- Difficulty breathing or turning blue
+- Unresponsive or extremely drowsy
+- Seizures or convulsions
+- Severe dehydration
+- Blood in stool or vomit
+- Severe abdominal pain
+- High fever with stiff neck
+- Injury or accident
+
+**Consult Doctor Soon:**
+- Persistent fever
+- Diarrhea lasting more than 2 days
+- Vomiting repeatedly
+- Rash spreading quickly
+- Ear pain or discharge
+- Not eating/drinking
+- Unusual behavior or excessive crying
+
+## Hygiene and Safety
+
+- Wash hands frequently
+- Keep nails trimmed
+- Bathe regularly
+- Safe sleep environment (firm mattress, no pillows)
+- Childproof home (cover outlets, sharp edges)
+- Never leave child alone near water
+- Keep medicines and cleaning products out of reach
+- Car seat usage (mandatory)
+
+## Multilingual Keywords
+Hindi: टीकाकरण (teekakaran), बच्चे की देखभाल (bachche ki dekhbhal)
+Tamil: தடுப்பூசி (thaduppoosi), குழந்தை பராமரிப்பு (kulanthai paramarippu)
+Bengali: টিকাদান (tikadan), শিশু যত্ন (shishu jotno)
+Marathi: लसीकरण (laseekaran), बाल संगोपन (baal sangopan)
+
+## Government Programs
+- Mission Indradhanush (vaccination program)
+- ICDS (Integrated Child Development Services)
+- Mid-day meal scheme
+- Rashtriya Bal Swasthya Karyakram (RBSK)
+
+Keep vaccination card safe and updated. Regular check-ups ensure healthy growth and development.
