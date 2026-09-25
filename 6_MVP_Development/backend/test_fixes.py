@@ -4,6 +4,9 @@ Test script to verify critical fixes in SwasthyaMitra backend
 import asyncio
 import sys
 import os
+import pytest
+
+pytestmark = pytest.mark.asyncio
 
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(__file__))
