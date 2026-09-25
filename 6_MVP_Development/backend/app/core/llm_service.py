@@ -5,7 +5,7 @@ def call_llm(query: str, language: str, profile_desc: str, kb_topic: Optional[Di
     """
     Calls Gemini/Azure OpenAI/OpenAI if configured; otherwise, falls back to structured,
     localized templates using the retrieved knowledge base topic.
-    Supports: Hindi (hi), Tamil (ta), Bengali (bn), Marathi (mr).
+    Supports: Hindi (hi), Tamil (ta), Bengali (bn), Marathi (mr), English (en).
     """
 
     # 1. Check if LLM Keys exist for Gemini, Azure OpenAI, or standard OpenAI
@@ -52,13 +52,14 @@ See a doctor if: {', '.join(see_doc_list)}
 Urgent/emergency symptoms: {', '.join(urgent_list)}
 """
 
-            lang_map  = {"hi": "Hindi", "ta": "Tamil", "bn": "Bengali", "mr": "Marathi"}
+            lang_map  = {"hi": "Hindi", "ta": "Tamil", "bn": "Bengali", "mr": "Marathi", "en": "English"}
             lang_name = lang_map.get(language, "Hindi")
             lang_script = {
                 "hi": "हिंदी",
                 "mr": "मराठी",
                 "ta": "தமிழ்",
-                "bn": "বাংলা"
+                "bn": "বাংলা",
+                "en": "English"
             }.get(language, "हिंदी")
 
             system_instruction = f"""
@@ -115,7 +116,8 @@ Respond COMPLETELY in {lang_name}. No English allowed.
             "hi": "क्षमा करें, मुझे इस विषय पर कोई संदर्भ नहीं मिला। कृपया डॉक्टर से मिलें।",
             "ta": "மன்னிக்கவும், தகவல் கிடைக்கவில்லை. மருத்துவரை அணுகவும்.",
             "mr": "क्षमा असावी, माहिती सापडली नाही. कृपया डॉक्टरांशी संपर्क साधा.",
-            "bn": "দুঃখিত, তথ্য পাওয়া যায়নি। অনুগ্রহ করে ডাক্তারের সাথে পরামর্শ করুন।"
+            "bn": "দুঃখিত, তথ্য পাওয়া যায়নি। অনুগ্রহ করে ডাক্তারের সাথে পরামর্শ করুন।",
+            "en": "Sorry, no information found on this topic. Please consult a doctor for specific medical advice."
         }
         return fallbacks.get(language, fallbacks["hi"])
 
@@ -172,7 +174,7 @@ Respond COMPLETELY in {lang_name}. No English allowed.
 
 *हे वैद्यकीय निदान नाही. गंभीर परिस्थितीत त्वरित डॉक्टरांशी संपर्क करा.*"""
 
-    else:  # bn
+    elif language == "bn":
         home_care = "\n- ".join(kb_topic.get("home_care_bn", []))
         see_doctor = "\n- ".join(kb_topic.get("see_doctor_bn", []))
         urgent = "\n- ".join(kb_topic.get("urgent_bn", []))
@@ -188,6 +190,23 @@ Respond COMPLETELY in {lang_name}. No English allowed.
 - {urgent}
 
 *এটি চূড়ান্ত চিকিৎসা নয়। জটিলতায় অবিলম্বে নিকটস্থ হাসপাতালে যান।*"""
+
+    else:  # en
+        home_care = "\n- ".join(kb_topic.get("home_care_en", []))
+        see_doctor = "\n- ".join(kb_topic.get("see_doctor_en", []))
+        urgent = "\n- ".join(kb_topic.get("urgent_en", []))
+        return f"""{title} - General Information ({profile_desc}):
+
+Home Care:
+- {home_care}
+
+See a Doctor If:
+- {see_doctor}
+
+⚠️ Urgent Symptoms:
+- {urgent}
+
+*This is not a medical diagnosis. Please consult a doctor for specific medical advice.*"""
 
 
 def call_llm_vision(image_bytes: bytes, mime_type: str, language: str) -> str:
@@ -205,7 +224,8 @@ def call_llm_vision(image_bytes: bytes, mime_type: str, language: str) -> str:
             "hi": "चिकित्सक का पर्चा: पेरासिटामोल ५०० मिलीग्राम, दिन में दो बार भोजन के बाद लें। (सेंसर से सिम्युलेटेड परिणाम)",
             "ta": "மருந்துவர் பரிந்துரை: பாராசிட்டமால் 500 மிகி, உணவுக்கு பின் இருமுறை எடுக்கவும். (மாதிரி முடிவு)",
             "mr": "औषधोपचार चिठ्ठी: पॅरासिटामॉल ५०० मिग्रॅ, जेवणानंतर दिवसातून दोनदा घ्या. (सिम्युलेटेड निकाल)",
-            "bn": "প্রেসক্রিপশন: প্যারাসিটামল ৫০০ মিলিগ্রাম, দিনে দুইবার খাবারের পর। (সিমুলেটেড ফলাফল)"
+            "bn": "প্রেসক্রিপশন: প্যারাসিটামল ৫০০ মিলিগ্রাম, দিনে দুইবার খাবারের পর। (সিমুলেটেড ফলাফল)",
+            "en": "Prescription: Paracetamol 500mg, twice daily after meals. (Simulated result)"
         }
         return fallbacks.get(language, fallbacks["hi"])
 
@@ -231,13 +251,14 @@ def call_llm_vision(image_bytes: bytes, mime_type: str, language: str) -> str:
             client = OpenAI(api_key=settings.OPENAI_API_KEY)
             model_name = "gpt-4o"
 
-        lang_map = {"hi": "Hindi", "ta": "Tamil", "bn": "Bengali", "mr": "Marathi"}
+        lang_map = {"hi": "Hindi", "ta": "Tamil", "bn": "Bengali", "mr": "Marathi", "en": "English"}
         lang_name = lang_map.get(language, "Hindi")
         lang_script = {
             "hi": "हिंदी",
             "mr": "मराठी",
             "ta": "தமிழ்",
-            "bn": "বাংলা"
+            "bn": "বাংলা",
+            "en": "English"
         }.get(language, "हिंदी")
 
         system_instruction = f"""
@@ -248,7 +269,7 @@ Perform the following:
 2. Translate all instructions into {lang_name} ({lang_script}) strictly. Do not use English words unless they are essential drug names.
 3. Structure clearly:
    - "दवाइयों के नाम और खुराक" / "மருந்துகள் மற்றும் அளவு" / "ওষুধের নাম এবং ডোজ" / "औषधांचे नाव आणि डोस"
-   - "परहेज और निर्देश" / "வழிகாட்டுतले" / "নির্দেশাবলী" / "मार्गदर्शन आणि सूचना"
+   - "परहेज और निर्देश" / "வழிகாட்டுதले" / "নির্দেশাবলী" / "मार्गदर्शन आणि सूचना"
 Keep the response clear, accurate, and short (max 200 words).
 """
 
@@ -280,6 +301,7 @@ Keep the response clear, accurate, and short (max 200 words).
             "hi": f"पर्चा विश्लेषण त्रुटि। (त्रुटि: {str(e)}). कृपया डॉक्टर से पुष्टि करें।",
             "ta": f"பரிந்துரை பகுப்பாய்வு பிழை. (பிழை: {str(e)}). மருத்துவரிடம் உறுதிப்படுத்தவும்.",
             "mr": f"औषध पत्र विश्लेषण त्रुटी. (त्रुटी: {str(e)}). डॉक्टरांशी संपर्क साधा.",
-            "bn": f"প্রেসক্রিপশন বিশ্লেষণে সমস্যা হয়েছে। (ত্রুটি: {str(e)}). চিকিৎসকের পরামর্শ নিন।"
+            "bn": f"প্রেসক্রিপশন বিশ্লেষণে সমস্যা হয়েছে। (ত্রুটি: {str(e)}). চিকিৎসকের পরামর্শ নিন।",
+            "en": f"Prescription analysis error. (Error: {str(e)}). Please consult a doctor."
         }
         return fallbacks.get(language, fallbacks["hi"])

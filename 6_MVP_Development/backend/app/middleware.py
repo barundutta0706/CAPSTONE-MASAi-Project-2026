@@ -5,7 +5,6 @@ Phase 4: Production-grade security and API protection.
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
-from secure import Secure
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp
@@ -18,9 +17,6 @@ limiter = Limiter(
     storage_uri="memory://",  # Can upgrade to redis:// for distributed systems
     strategy="fixed-window"
 )
-
-# Initialize security headers (using secure 2.0.1 API)
-secure_headers = Secure.with_default_headers()
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):

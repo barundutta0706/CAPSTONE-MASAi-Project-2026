@@ -55,7 +55,8 @@ def transcribe_audio(audio_base64: str, language: str) -> dict:
     mock_transcripts = {
         "hi": "मुझे 3 दिन से बुखार है",
         "ta": "எனக்கு மூன்று நாட்களாக காய்ச்சல் உள்ளது",
-        "bn": "আমার তিন দিন ধরে জ্বর আছে"
+        "bn": "আমার তিন দিন ধরে জ্বর আছে",
+        "en": "I have had a fever for 3 days"
     }
     return {
         "text": mock_transcripts.get(language, "मुझे बुखार है"),
@@ -96,6 +97,7 @@ def synthesize_speech(text: str, language: str, gender: str = "female") -> bytes
                 "ta": {"female": "kavitha", "male": "gokul"},
                 "bn": {"female": "rupali", "male": "kabir"},
                 "mr": {"female": "shruti", "male": "shubh"},
+                "en": {"female": "shruti", "male": "shubh"}
             }
             lang_speakers = speaker_map.get(language, speaker_map["hi"])
             speaker = lang_speakers.get(gender, lang_speakers["female"])

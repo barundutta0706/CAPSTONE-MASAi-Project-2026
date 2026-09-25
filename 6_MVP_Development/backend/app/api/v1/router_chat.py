@@ -48,7 +48,7 @@ def get_hospitals(city: str = "default"):
 @router.post("/", response_model=ChatResponseSchema)
 def chat_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
     """
-    Main chat handler: searches the local health cards KB, checks red flags, 
+    Main chat handler: searches the local health cards KB, checks red flags,
     calls LLM (with mockup fallback), and records logs in SQLite.
     """
     session_id = request.session_id
@@ -87,9 +87,9 @@ def chat_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
     profile_desc = "Adult, Semi-urban"
     if request.user_context:
         profile_desc = f"{request.user_context.ageGroup.capitalize()}, {request.user_context.region.capitalize()}"
-        
+
     raw_answer = call_llm(request.message, request.language, profile_desc, kb_topic)
-    
+
     # 5. Sanitize with Safety Disclaimer
     sanitized_answer = sanitize_response(raw_answer, request.language)
 
@@ -101,7 +101,7 @@ def chat_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
         content=request.message,
         escalation_recommended=escalation_recommended
     )
-    
+
     assistant_msg_id = str(uuid.uuid4())
     assistant_msg = Message(
         id=assistant_msg_id,
@@ -110,7 +110,7 @@ def chat_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
         content=sanitized_answer,
         escalation_recommended=escalation_recommended
     )
-    
+
     db.add(user_msg)
     db.add(assistant_msg)
     db.commit()
@@ -121,6 +121,7 @@ def chat_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
         "ta": ["வீட்டில் என்ன செய்யலாம்?", "மருத்துவரை எப்போது பார்க்க வேண்டும்?", "ஆபத்தான அறிகுறிகள் என்ன?"],
         "mr": ["घरी काय काळजी घ्यावी?", "डॉक्टरकडे कधी जावे?", "गंभीर लक्षणे कोणती?"],
         "bn": ["বাড়িতে কী যত্ন নেব?", "কখন ডাক্তার দেখাব?", "গুরুতর লক্ষণ কী কী?"],
+        "en": ["What home care can I do?", "When should I see a doctor?", "What are serious symptoms?"]
     }
     follow_ups = follow_up_map.get(request.language, follow_up_map["hi"])
 
@@ -152,7 +153,7 @@ def log_feedback(request: FeedbackRequest, db: Session = Depends(get_db)):
     msg = db.query(Message).filter(Message.id == request.message_id).first()
     if not msg:
         raise HTTPException(status_code=404, detail="Message not found")
-        
+
     msg.feedback = request.feedback
     db.commit()
     return {"status": "success", "message_id": request.message_id, "feedback": request.feedback}
