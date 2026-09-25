@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
 import { AppProvider, useAppContext } from "./context/AppContext";
 import Sidebar from "./components/Layout/Sidebar";
 import Header from "./components/Layout/Header";
@@ -75,6 +75,7 @@ export default function App() {
             <Route path="/emergency" element={<Layout title="Emergency"><EmergencyPage /></Layout>} />
             <Route path="/history" element={<Layout title="History"><HistoryPage /></Layout>} />
             <Route path="/flow" element={<Layout title="System Flow"><FlowPage /></Layout>} />
+            <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </div>
       </BrowserRouter>

@@ -36,6 +36,7 @@ export async function sendLiveChat(
     id: data.id,
     session_id: data.session_id,
     answer: data.answer,
+    health_card: data.health_card,
     escalationRecommended: data.escalation_recommended,
     followUps: data.follow_ups,
   };
@@ -193,7 +194,7 @@ export async function sendVoiceConsult(
   formData.append("audio", audioBlob, "user_audio.webm");
   formData.append("language", language);
 
-  const response = await fetch("/api/consult", {
+  const response = await fetch(`${BASE_URL}/consult`, {
     method: "POST",
     body: formData,
   });

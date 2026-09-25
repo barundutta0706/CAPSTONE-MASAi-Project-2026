@@ -16,7 +16,7 @@ export default function Sidebar() {
 
   return (
     <aside className="side-nav" aria-label="Main navigation">
-      <div className="brand">
+      <div className="brand-mark">
         <span className="brand-icon" aria-hidden="true">+</span>
         <div>
           <strong>SwasthyaMitra AI</strong>
@@ -27,7 +27,7 @@ export default function Sidebar() {
         <Link
           key={route.path}
           to={route.path}
-          className={path === route.path ? "nav-item active" : "nav-item"}
+          className={path === route.path ? "nav-item is-active" : "nav-item"}
         >
           {route.label}
         </Link>

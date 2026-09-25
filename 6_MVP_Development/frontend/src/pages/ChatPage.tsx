@@ -59,7 +59,9 @@ export default function ChatPage() {
       setValidationError(
         language === "hi"
           ? "प्रश्न कम से कम 5 अक्षरों का होना चाहिए।"
-          : language === "ta"
+          : language === "mr"
+            ? "प्रश्न किमान ५ अक्षरांचा असावा."
+            : language === "ta"
             ? "கேள்வி குறைந்தது 5 எழுத்துகளாக இருக்க வேண்டும்."
             : "প্রশ্নটি কমপক্ষে ৫ অক্ষরের হতে হবে।"
       );
@@ -67,7 +69,9 @@ export default function ChatPage() {
       setValidationError(
         language === "hi"
           ? "प्रश्न 500 अक्षरों से अधिक नहीं हो सकता।"
-          : language === "ta"
+          : language === "mr"
+            ? "प्रश्न ५०० अक्षरांपेक्षा जास्त असू शकत नाही."
+            : language === "ta"
             ? "கேள்வி 500 எழுத்துகளுக்கு மிகாமல் இருக்க வேண்டும்."
             : "প্রশ্ন ৫০০ অক্ষরের বেশি হতে পারবে না।"
       );

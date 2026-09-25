@@ -811,3 +811,19 @@ h3 {
     max-width: none;
   }
 }
+
+.danger-button {
+  background: var(--danger, #dc3545);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.danger-button:hover {
+  opacity: 0.9;
+}
