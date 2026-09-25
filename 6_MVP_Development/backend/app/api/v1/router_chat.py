@@ -52,6 +52,9 @@ def chat_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
     Main chat handler: searches the local health cards KB, checks red flags,
     calls LLM (with mockup fallback), and records logs in SQLite.
     """
+    # Sanitize user input
+    sanitized_message = sanitize_text_input(request.message, max_length=500)
+
     session_id = request.session_id
 
     # 1. Create or retrieve Conversation Session
@@ -79,17 +82,17 @@ def chat_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
             db.commit()
 
     # 2. Safety Escalation Scan
-    escalation_recommended = assess_escalation(request.message)
+    escalation_recommended = assess_escalation(sanitized_message)
 
     # 3. Retrieve Health Knowledge Base Card
-    kb_topic = search_health_kb(request.message)
+    kb_topic = search_health_kb(sanitized_message)
 
     # 4. Generate AI Advice
     profile_desc = "Adult, Semi-urban"
     if request.user_context:
         profile_desc = f"{request.user_context.ageGroup.capitalize()}, {request.user_context.region.capitalize()}"
 
-    raw_answer = call_llm(request.message, request.language, profile_desc, kb_topic)
+    raw_answer = call_llm(sanitized_message, request.language, profile_desc, kb_topic)
 
     # 5. Sanitize with Safety Disclaimer
     sanitized_answer = sanitize_response(raw_answer, request.language)
@@ -99,7 +102,7 @@ def chat_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
         id=str(uuid.uuid4()),
         conversation_id=session_id,
         role="user",
-        content=request.message,
+        content=sanitized_message,
         escalation_recommended=escalation_recommended
     )
 
