@@ -7,7 +7,9 @@ def test_health_check():
     """Verifies backend boot state and health endpoint."""
     response = client.get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy", "version": "0.1.0"}
+    data = response.json()
+    assert data["status"] == "healthy"
+    assert data["version"] == "0.2.0"
 
 def test_chat_pipeline():
     """Tests submitting user message to chat route."""

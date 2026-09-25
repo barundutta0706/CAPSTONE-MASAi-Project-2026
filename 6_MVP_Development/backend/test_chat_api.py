@@ -31,7 +31,7 @@ payload = {
     "session_id": "test-session-001",
     "message": "मुझे बुखार है",
     "language": "hi",
-    "user_context": {"age_group": "adult", "region": "urban"}
+    "user_context": {"ageGroup": "adult", "region": "urban"}
 }
 
 try:
@@ -45,10 +45,9 @@ try:
     if response.status_code == 200:
         data = response.json()
         print(f"   Response received:")
-        print(f"   - Status: {data.get('status')}")
-        print(f"   - Response: {data.get('response', '')[:200]}...")
-        print(f"   - Safety Level: {data.get('safety_level')}")
-        print(f"   - Escalation: {data.get('escalation_recommended')}")
+        print(f"   - ID: {data.get('id')}")
+        print(f"   - Answer: {data.get('answer', '')[:200]}...")
+        print(f"   - Escalation Recommended: {data.get('escalation_recommended')}")
     else:
         print(f"   Error: {response.text}")
 except Exception as e:
@@ -60,7 +59,7 @@ payload = {
     "session_id": "test-session-002",
     "message": "What foods should diabetic patients avoid?",
     "language": "en",
-    "user_context": {"age_group": "adult"}
+    "user_context": {"ageGroup": "adult"}
 }
 
 try:
@@ -73,7 +72,7 @@ try:
     print(f"   Status: {response.status_code}")
     if response.status_code == 200:
         data = response.json()
-        print(f"   Response: {data.get('response', '')[:200]}...")
+        print(f"   Response: {data.get('answer', '')[:200]}...")
     else:
         print(f"   Error: {response.text}")
 except Exception as e:
@@ -85,7 +84,7 @@ payload = {
     "session_id": "test-session-003",
     "message": "கர்ப்பிணி பெண்கள் என்ன சாப்பிட வேண்டும்?",
     "language": "ta",
-    "user_context": {"age_group": "adult"}
+    "user_context": {"ageGroup": "adult"}
 }
 
 try:
@@ -98,7 +97,7 @@ try:
     print(f"   Status: {response.status_code}")
     if response.status_code == 200:
         data = response.json()
-        print(f"   Response: {data.get('response', '')[:200]}...")
+        print(f"   Response: {data.get('answer', '')[:200]}...")
     else:
         print(f"   Error: {response.text}")
 except Exception as e:

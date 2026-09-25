@@ -294,14 +294,14 @@ Keep the response clear, accurate, and short (max 200 words).
         )
         return completion.choices[0].message.content
     except Exception as e:
-        import traceback
-        print(f"Error in call_llm_vision: {str(e)}")
-        traceback.print_exc()
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.error(f"call_llm_vision failed: {e}")
         fallbacks = {
-            "hi": f"पर्चा विश्लेषण त्रुटि। (त्रुटि: {str(e)}). कृपया डॉक्टर से पुष्टि करें।",
-            "ta": f"பரிந்துரை பகுப்பாய்வு பிழை. (பிழை: {str(e)}). மருத்துவரிடம் உறுதிப்படுத்தவும்.",
-            "mr": f"औषध पत्र विश्लेषण त्रुटी. (त्रुटी: {str(e)}). डॉक्टरांशी संपर्क साधा.",
-            "bn": f"প্রেসক্রিপশন বিশ্লেষণে সমস্যা হয়েছে। (ত্রুটি: {str(e)}). চিকিৎসকের পরামর্শ নিন।",
-            "en": f"Prescription analysis error. (Error: {str(e)}). Please consult a doctor."
+            "hi": "छवि विश्लेषण में त्रुटि हुई। कृपया पुनः प्रयास करें।",
+            "ta": "பட பகுப்பாய்வில் பிழை ஏற்பட்டது. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
+            "mr": "प्रतिमा विश्लेषणात त्रुटी झाली. कृपया पुन्हा प्रयत्न करा.",
+            "bn": "ছবি বিশ্লেষণে ত্রুটি হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+            "en": "Image analysis error occurred. Please try again."
         }
         return fallbacks.get(language, fallbacks["hi"])

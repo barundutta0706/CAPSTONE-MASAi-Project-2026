@@ -6,6 +6,7 @@ from app.models.schemas import ChatRequest, ChatResponseSchema, FeedbackRequest
 from app.core.safety_validator import assess_escalation, sanitize_response
 from app.core.health_retriever import search_health_kb
 from app.core.llm_service import call_llm
+from app.middleware import sanitize_text_input
 import uuid
 from typing import List, Any
 

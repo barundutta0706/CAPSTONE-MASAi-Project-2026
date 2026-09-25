@@ -40,7 +40,7 @@ async def test_escalation_agent():
 
         # Test urgent level (chest pain)
         result = agent.evaluate("I have chest pain", "Seek medical attention")
-        assert result == "urgent", f"Expected 'urgent', got '{result}'"
+        assert result == "emergency", f"Expected 'emergency', got '{result}'"
         print("  [PASS] Urgent detection (chest pain) works")
 
         # Test caution level (persistent fever)

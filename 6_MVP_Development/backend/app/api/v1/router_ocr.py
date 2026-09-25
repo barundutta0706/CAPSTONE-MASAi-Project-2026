@@ -1,6 +1,9 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, status
 from app.core.llm_service import call_llm_vision
+from app.middleware import validate_file_upload
+import logging
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ocr", tags=["ocr"])
 
 @router.post("")
@@ -18,23 +21,26 @@ async def ocr_endpoint(
             detail="No prescription image file uploaded"
         )
 
-    # Supported mime types
-    supported_types = ["image/jpeg", "image/png", "image/webp", "image/gif"]
-    if file.content_type not in supported_types:
+    # Read file content for validation
+    image_bytes = await file.read()
+
+    # Validate file upload
+    is_valid, error_message = validate_file_upload(image_bytes, "image", file.content_type)
+    if not is_valid:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported image format: {file.content_type}. Only JPEG, PNG, WEBP, and GIF are supported."
+            detail=error_message
         )
 
     try:
-        image_bytes = await file.read()
         result = call_llm_vision(image_bytes, file.content_type, language)
         return {
             "status": "success",
             "transcription": result
         }
     except Exception as e:
+        logger.error(f"OCR analysis failed: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"OCR analysis failed: {str(e)}"
+            detail="OCR analysis failed. Please try again."
         )
