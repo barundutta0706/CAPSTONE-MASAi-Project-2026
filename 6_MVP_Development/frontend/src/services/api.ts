@@ -76,24 +76,6 @@ export async function deleteLiveSession(sessionId: string): Promise<void> {
   }
 }
 
-export async function transcribeLiveVoice(audioBase64: string, language: LanguageCode) {
-  const response = await fetch(`${BASE_URL}/voice/transcribe`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      audio: audioBase64,
-      language,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error("Transcription failed");
-  }
-
-  return await response.json();
-}
 
 export async function synthesizeLiveVoice(text: string, language: LanguageCode, gender: "female" | "male"): Promise<Blob> {
   const response = await fetch(`${BASE_URL}/voice/synthesize`, {
